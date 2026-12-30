@@ -1,0 +1,456 @@
+country,code,year,research_spending
+Albania,ALB,2022,0.2
+Algeria,DZA,2024,0.4346
+American Samoa,ASM,2006,0.3955
+Andorra,AND,2024,0.3714
+Angola,AGO,2016,0.028
+Argentina,ARG,2023,0.598
+Armenia,ARM,2024,0.2842
+Australia,AUS,2021,1.853
+Austria,AUT,2023,3.224
+Azerbaijan,AZE,2025,0.2322
+Bahrain,BHR,2025,0.2196
+Belarus,BLR,2024,0.5676
+Belgium,BEL,2023,3.242
+Bermuda,BMU,2020,0.2255
+Bhutan,BTN,2024,0.0928
+Bolivia,BOL,1996,0.3254
+Bolivia,BOL,1997,0.3158
+Bolivia,BOL,1998,0.295
+Bolivia,BOL,1999,0.2984
+Bolivia,BOL,2000,0.2874
+Bolivia,BOL,2001,0.2936
+Bolivia,BOL,2002,0.2766
+Bolivia,BOL,2009,0.157
+Bolivia,BOL,2017,0.0623
+Bolivia,BOL,2019,0.0554
+Bolivia,BOL,2021,0.0532
+Bosnia and Herzegovina,BIH,2024,0.2043
+Botswana,BWA,2013,0.561
+Brazil,BRA,2000,1.048
+Brazil,BRA,2001,1.062
+Brazil,BRA,2002,1.01
+Brazil,BRA,2003,0.9994
+Brazil,BRA,2004,0.9634
+Brazil,BRA,2005,1.002
+Brazil,BRA,2006,0.9881
+Brazil,BRA,2007,1.081
+Brazil,BRA,2008,1.129
+Brazil,BRA,2009,1.119
+Brazil,BRA,2010,1.16
+Brazil,BRA,2011,1.14
+Brazil,BRA,2012,1.127
+Brazil,BRA,2013,1.196
+Brazil,BRA,2014,1.27
+Brazil,BRA,2015,1.285
+Brazil,BRA,2016,1.196
+Brazil,BRA,2017,1.117
+Brazil,BRA,2018,1.15
+Brazil,BRA,2019,1.151
+Brazil,BRA,2020,1.219
+Brazil,BRA,2021,1.134
+Brazil,BRA,2022,1.189
+Brazil,BRA,2023,1.194
+Brunei,BRN,2018,0.2776
+Bulgaria,BGR,2023,0.7922
+Burkina Faso,BFA,2024,0.1053
+Burundi,BDI,2018,0.1951
+Cabo Verde,CPV,2011,0.0662
+Cambodia,KHM,2015,0.0883
+Canada,CAN,2024,1.768
+Chad,TCD,2016,0.2329
+Chile,CHL,2022,0.3922
+China,CHN,1996,0.5601
+China,CHN,1997,0.6347
+China,CHN,1998,0.6419
+China,CHN,1999,0.743
+China,CHN,2000,0.8841
+China,CHN,2001,0.9295
+China,CHN,2002,1.044
+China,CHN,2003,1.105
+China,CHN,2004,1.197
+China,CHN,2005,1.29
+China,CHN,2006,1.349
+China,CHN,2007,1.353
+China,CHN,2008,1.423
+China,CHN,2009,1.637
+China,CHN,2010,1.685
+China,CHN,2011,1.752
+China,CHN,2012,1.881
+China,CHN,2013,1.962
+China,CHN,2014,1.985
+China,CHN,2015,2.017
+China,CHN,2016,2.059
+China,CHN,2017,2.078
+China,CHN,2018,2.102
+China,CHN,2019,2.201
+China,CHN,2020,2.357
+China,CHN,2021,2.382
+China,CHN,2022,2.494
+China,CHN,2023,2.577
+Colombia,COL,2020,0.2894
+Congo,COG,2022,0.3834
+Costa Rica,CRI,2023,0.3335
+Croatia,HRV,2023,1.366
+Cuba,CUB,2024,0.4384
+Cyprus,CYP,2023,0.6584
+Czechia,CZE,2023,1.824
+Côte d'Ivoire,CIV,2016,0.0698
+Democratic Republic of the Congo,COD,2015,0.3835
+Denmark,DNK,2023,3.067
+Ecuador,ECU,2014,0.4384
+Egypt,EGY,2024,1.018
+El Salvador,SLV,2023,0.1024
+Estonia,EST,2023,1.831
+Eswatini,SWZ,2015,0.2782
+Ethiopia,ETH,2017,0.2744
+Faroe Islands,FRO,2003,0.8525
+Finland,FIN,2023,3.091
+France,FRA,1996,2.232
+France,FRA,1997,2.152
+France,FRA,1998,2.103
+France,FRA,1999,2.116
+France,FRA,2000,2.101
+France,FRA,2001,2.149
+France,FRA,2002,2.188
+France,FRA,2003,2.131
+France,FRA,2004,2.104
+France,FRA,2005,2.056
+France,FRA,2006,2.053
+France,FRA,2007,2.028
+France,FRA,2008,2.064
+France,FRA,2009,2.213
+France,FRA,2010,2.178
+France,FRA,2011,2.188
+France,FRA,2012,2.228
+France,FRA,2013,2.234
+France,FRA,2014,2.272
+France,FRA,2015,2.224
+France,FRA,2016,2.225
+France,FRA,2017,2.204
+France,FRA,2018,2.204
+France,FRA,2019,2.197
+France,FRA,2020,2.274
+France,FRA,2021,2.213
+France,FRA,2022,2.221
+France,FRA,2023,2.175
+Gabon,GAB,2009,0.5792
+Gambia,GMB,2018,0.0693
+Georgia,GEO,2024,0.2611
+Germany,DEU,1996,2.137
+Germany,DEU,1997,2.182
+Germany,DEU,1998,2.208
+Germany,DEU,1999,2.328
+Germany,DEU,2000,2.386
+Germany,DEU,2001,2.379
+Germany,DEU,2002,2.409
+Germany,DEU,2003,2.442
+Germany,DEU,2004,2.403
+Germany,DEU,2005,2.403
+Germany,DEU,2006,2.43
+Germany,DEU,2007,2.419
+Germany,DEU,2008,2.572
+Germany,DEU,2009,2.69
+Germany,DEU,2010,2.677
+Germany,DEU,2011,2.751
+Germany,DEU,2012,2.826
+Germany,DEU,2013,2.781
+Germany,DEU,2014,2.823
+Germany,DEU,2015,2.876
+Germany,DEU,2016,2.885
+Germany,DEU,2017,2.987
+Germany,DEU,2018,3.048
+Germany,DEU,2019,3.111
+Germany,DEU,2020,3.089
+Germany,DEU,2021,3.074
+Germany,DEU,2022,3.044
+Germany,DEU,2023,3.129
+Ghana,GHA,2010,0.3766
+Greece,GRC,2023,1.498
+Greenland,GRL,2004,0.6461
+Guam,GUM,2005,0.2561
+Guatemala,GTM,2023,0.0061
+Honduras,HND,2019,0.06
+Hong Kong,HKG,2024,1.123
+Hungary,HUN,2023,1.384
+Iceland,ISL,2023,2.619
+India,IND,2022,0.817
+Indonesia,IDN,2020,0.2807
+Iran,IRN,2021,0.684
+Iraq,IRQ,2021,0.0407
+Ireland,IRL,2023,1.544
+Israel,ISR,1996,2.477
+Israel,ISR,1997,2.697
+Israel,ISR,1998,2.809
+Israel,ISR,1999,3.214
+Israel,ISR,2000,3.816
+Israel,ISR,2001,4.057
+Israel,ISR,2002,3.996
+Israel,ISR,2003,3.765
+Israel,ISR,2004,3.75
+Israel,ISR,2005,3.916
+Israel,ISR,2006,4.019
+Israel,ISR,2007,4.291
+Israel,ISR,2008,4.247
+Israel,ISR,2009,4.024
+Israel,ISR,2010,3.847
+Israel,ISR,2011,3.921
+Israel,ISR,2012,4.067
+Israel,ISR,2013,4.112
+Israel,ISR,2014,4.205
+Israel,ISR,2015,4.306
+Israel,ISR,2016,4.603
+Israel,ISR,2017,4.755
+Israel,ISR,2018,4.931
+Israel,ISR,2019,5.375
+Israel,ISR,2020,5.83
+Israel,ISR,2021,5.759
+Israel,ISR,2022,6.179
+Israel,ISR,2023,6.331
+Italy,ITA,1996,0.9442
+Italy,ITA,1997,0.9852
+Italy,ITA,1998,1.003
+Italy,ITA,1999,0.9787
+Italy,ITA,2000,1.001
+Italy,ITA,2001,1.037
+Italy,ITA,2002,1.077
+Italy,ITA,2003,1.055
+Italy,ITA,2004,1.047
+Italy,ITA,2005,1.041
+Italy,ITA,2006,1.079
+Italy,ITA,2007,1.124
+Italy,ITA,2008,1.155
+Italy,ITA,2009,1.213
+Italy,ITA,2010,1.213
+Italy,ITA,2011,1.195
+Italy,ITA,2012,1.256
+Italy,ITA,2013,1.294
+Italy,ITA,2014,1.331
+Italy,ITA,2015,1.332
+Italy,ITA,2016,1.359
+Italy,ITA,2017,1.364
+Italy,ITA,2018,1.419
+Italy,ITA,2019,1.456
+Italy,ITA,2020,1.499
+Italy,ITA,2021,1.411
+Italy,ITA,2022,1.366
+Italy,ITA,2023,1.372
+Jamaica,JAM,2002,0.061
+Japan,JPN,1996,2.591
+Japan,JPN,1997,2.67
+Japan,JPN,1998,2.792
+Japan,JPN,1999,2.814
+Japan,JPN,2000,2.817
+Japan,JPN,2001,2.881
+Japan,JPN,2002,2.921
+Japan,JPN,2003,2.958
+Japan,JPN,2004,2.952
+Japan,JPN,2005,3.103
+Japan,JPN,2006,3.195
+Japan,JPN,2007,3.261
+Japan,JPN,2008,3.258
+Japan,JPN,2009,3.168
+Japan,JPN,2010,3.077
+Japan,JPN,2011,3.182
+Japan,JPN,2012,3.143
+Japan,JPN,2013,3.242
+Japan,JPN,2014,3.308
+Japan,JPN,2015,3.177
+Japan,JPN,2016,3.042
+Japan,JPN,2017,3.099
+Japan,JPN,2018,3.148
+Japan,JPN,2019,3.14
+Japan,JPN,2020,3.18
+Japan,JPN,2021,3.157
+Japan,JPN,2022,3.259
+Japan,JPN,2023,3.307
+Jordan,JOR,2016,0.635
+Kazakhstan,KAZ,2024,0.1607
+Kenya,KEN,2024,0.8383
+Kuwait,KWT,2024,0.0892
+Kyrgyzstan,KGZ,2024,0.0507
+Laos,LAO,2002,0.0371
+Latvia,LVA,2023,0.8196
+Lesotho,LSO,2023,0.094
+Liechtenstein,LIE,2023,6.045
+Lithuania,LTU,2023,1.042
+Luxembourg,LUX,2023,1.056
+Macao,MAC,2024,0.3155
+Madagascar,MDG,2017,0.0128
+Malawi,MWI,2019,0.1775
+Malaysia,MYS,2022,1.012
+Mali,MLI,2023,0.1465
+Malta,MLT,2023,0.636
+Mauritania,MRT,2018,0.0102
+Mauritius,MUS,2025,0.243
+Mexico,MEX,2024,0.2568
+Moldova,MDA,2025,0.2335
+Monaco,MCO,2005,0.0382
+Mongolia,MNG,2022,0.0837
+Montenegro,MNE,2019,0.3672
+Morocco,MAR,2010,0.6604
+Mozambique,MOZ,2015,0.3081
+Myanmar,MMR,2023,0.0231
+Namibia,NAM,2022,0.6464
+Nepal,NPL,2010,0.3022
+Netherlands,NLD,2023,2.305
+New Zealand,NZL,2023,1.541
+Nicaragua,NIC,2015,0.1074
+Nigeria,NGA,2019,0.202
+North Macedonia,MKD,2024,0.3678
+Norway,NOR,2023,1.78
+Oman,OMN,2024,0.3891
+Pakistan,PAK,2025,0.1676
+Panama,PAN,2024,0.1965
+Papua New Guinea,PNG,2016,0.0316
+Paraguay,PRY,2023,0.1411
+Peru,PER,2023,0.1754
+Philippines,PHL,2022,0.1905
+Poland,POL,2023,1.555
+Portugal,PRT,2023,1.68
+Puerto Rico,PRI,2015,0.4288
+Qatar,QAT,2021,0.6806
+Romania,ROU,2023,0.5211
+Russia,RUS,2024,0.9317
+Rwanda,RWA,2023,0.7564
+Saint Lucia,LCA,1999,0.2737
+Saint Vincent and the Grenadines,VCT,2002,0.1139
+Saudi Arabia,SAU,2024,0.6268
+Senegal,SEN,2015,0.5772
+Serbia,SRB,2025,0.9086
+Seychelles,SYC,2016,0.2017
+Singapore,SGP,2022,1.79
+Slovakia,SVK,2023,1.036
+Slovenia,SVN,2023,2.131
+South Africa,ZAF,2022,0.6138
+South Korea,KOR,1996,2.142
+South Korea,KOR,1997,2.174
+South Korea,KOR,1998,2.036
+South Korea,KOR,1999,1.945
+South Korea,KOR,2000,2.049
+South Korea,KOR,2001,2.199
+South Korea,KOR,2002,2.13
+South Korea,KOR,2003,2.197
+South Korea,KOR,2004,2.353
+South Korea,KOR,2005,2.427
+South Korea,KOR,2006,2.615
+South Korea,KOR,2007,2.759
+South Korea,KOR,2008,2.868
+South Korea,KOR,2009,3.022
+South Korea,KOR,2010,3.179
+South Korea,KOR,2011,3.444
+South Korea,KOR,2012,3.685
+South Korea,KOR,2013,3.775
+South Korea,KOR,2014,3.89
+South Korea,KOR,2015,3.789
+South Korea,KOR,2016,3.786
+South Korea,KOR,2017,4.073
+South Korea,KOR,2018,4.271
+South Korea,KOR,2019,4.364
+South Korea,KOR,2020,4.521
+South Korea,KOR,2021,4.597
+South Korea,KOR,2022,4.848
+South Korea,KOR,2023,4.944
+Spain,ESP,2023,1.494
+Sri Lanka,LKA,2024,0.1019
+State of Palestine,PSE,2013,0.4543
+Sudan,SDN,2005,0.225
+Sweden,SWE,1997,3.273
+Sweden,SWE,1999,3.378
+Sweden,SWE,2001,3.872
+Sweden,SWE,2003,3.582
+Sweden,SWE,2004,3.366
+Sweden,SWE,2005,3.364
+Sweden,SWE,2006,3.48
+Sweden,SWE,2007,3.242
+Sweden,SWE,2008,3.491
+Sweden,SWE,2009,3.413
+Sweden,SWE,2010,3.188
+Sweden,SWE,2011,3.207
+Sweden,SWE,2012,3.246
+Sweden,SWE,2013,3.276
+Sweden,SWE,2014,3.125
+Sweden,SWE,2015,3.241
+Sweden,SWE,2016,3.264
+Sweden,SWE,2017,3.4
+Sweden,SWE,2018,3.356
+Sweden,SWE,2019,3.407
+Sweden,SWE,2020,3.507
+Sweden,SWE,2021,3.445
+Sweden,SWE,2022,3.502
+Sweden,SWE,2023,3.64
+Switzerland,CHE,2023,3.104
+Syria,SYR,2022,0.042
+Tajikistan,TJK,2020,0.0897
+Tanzania,TZA,2013,0.5146
+Thailand,THA,2023,0.9343
+Togo,TGO,2025,0.1951
+Trinidad and Tobago,TTO,2025,0.0857
+Tunisia,TUN,2019,0.7466
+Turkmenistan,TKM,2023,0.0902
+Türkiye,TUR,2023,1.394
+U.S. Virgin Islands,VIR,2007,0.0272
+Uganda,UGA,2023,0.4383
+Ukraine,UKR,2024,0.3697
+United Arab Emirates,ARE,2021,1.469
+United Kingdom,GBR,1996,1.569
+United Kingdom,GBR,1997,1.529
+United Kingdom,GBR,1998,1.541
+United Kingdom,GBR,1999,1.617
+United Kingdom,GBR,2000,1.604
+United Kingdom,GBR,2001,1.589
+United Kingdom,GBR,2002,1.609
+United Kingdom,GBR,2003,1.576
+United Kingdom,GBR,2004,1.526
+United Kingdom,GBR,2005,1.545
+United Kingdom,GBR,2006,1.57
+United Kingdom,GBR,2007,1.611
+United Kingdom,GBR,2008,1.6
+United Kingdom,GBR,2009,1.659
+United Kingdom,GBR,2010,1.631
+United Kingdom,GBR,2011,1.64
+United Kingdom,GBR,2012,1.569
+United Kingdom,GBR,2013,1.614
+United Kingdom,GBR,2014,2.25
+United Kingdom,GBR,2015,2.262
+United Kingdom,GBR,2016,2.305
+United Kingdom,GBR,2017,2.31
+United Kingdom,GBR,2018,2.685
+United Kingdom,GBR,2019,2.648
+United Kingdom,GBR,2020,2.911
+United Kingdom,GBR,2021,2.853
+United Kingdom,GBR,2022,2.694
+United Kingdom,GBR,2023,2.636
+United States,USA,1996,2.45
+United States,USA,1997,2.477
+United States,USA,1998,2.496
+United States,USA,1999,2.544
+United States,USA,2000,2.62
+United States,USA,2001,2.637
+United States,USA,2002,2.547
+United States,USA,2003,2.55
+United States,USA,2004,2.487
+United States,USA,2005,2.502
+United States,USA,2006,2.546
+United States,USA,2007,2.615
+United States,USA,2008,2.745
+United States,USA,2009,2.792
+United States,USA,2010,2.714
+United States,USA,2011,2.738
+United States,USA,2012,2.673
+United States,USA,2013,2.696
+United States,USA,2014,2.709
+United States,USA,2015,2.773
+United States,USA,2016,2.837
+United States,USA,2017,2.883
+United States,USA,2018,2.99
+United States,USA,2019,3.143
+United States,USA,2020,3.414
+United States,USA,2021,3.462
+United States,USA,2022,3.481
+United States,USA,2023,3.436
+Uruguay,URY,2023,0.6912
+Uzbekistan,UZB,2024,0.0987
+Venezuela,VEN,2014,0.3371
+Vietnam,VNM,2023,0.4146
+Zambia,ZMB,2008,0.2782
