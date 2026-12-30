@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "pymacro103"
-version = "0.1.0"
+version = "0.2.0"
 description = "Models of advanced macroeconomics, the companion library of the book Advanced Macroeconomics: An Interactive Python Approach. Type the equations to learn, simulate in one line, and compare the models with real data."
 readme = "README.md"
 license = "MIT"

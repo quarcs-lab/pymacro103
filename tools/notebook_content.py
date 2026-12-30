@@ -1,5 +1,9 @@
 """The words and the code of the notebooks. The explanations are written for this library, and they credit the book on which the course builds."""
 
+import re
+
+import pymacro103 as pm
+
 REPOSITORY = "https://github.com/quarcs-lab/pymacro103"
 SOURCE_BOOK = "https://doi.org/10.31389/lsepress.ame"
 CREDIT = (
@@ -40,6 +44,15 @@ TYPED = '''islandia = pm.learn.ramsey("""
     dc/dt = σ c (r - ρ)          # the Euler equation
 """)'''
 
+def _korea() -> str:
+    text = pm.ramsey(country="South Korea", start=1970, productivity_growth=0.04).plot("data").text
+    return re.search(r"In 2023, it predicts ([\d.]+) thousand", text)[1]
+
+
+KOREA_GROWS = (
+    f"Now the model predicts {_korea()} thousand dollars for each person in 2023, and the data say 56.3. In the long run, consumption, output, and capital of a person all grow by 4 percent a year. This is a description, and no explanation: "
+    "the model does not say where the 4 percent come from. Chapters 5 and 6 ask this question."
+)
 CHAPTER = "ch03-the-ramsey-model"
 RAMSEY = [
     f"""# The Ramsey model: how much should an economy save?
@@ -176,6 +189,12 @@ South Korea was poor in 1970, and it is rich today.
         "The model starts at 2.47 thousand dollars for each person in 1970, as the data do. For 2023 it predicts 7.72, and the data say 56.3. So more capital explains a growth by a factor of 3, and the rest needs something that is not in the model: "
         "better technology, better education, and better institutions. The capital share of the data also measures the income of people who work for themselves with an error, so try other values with the slider."
     ),
+    r"""So let technology grow too. With `productivity_growth=`, the letter $k$ means capital **per effective worker**, and the Euler equation in this form is $\dot{c}/c = \sigma (r - \rho) - g$. The argument has no effect when you leave it out.
+
+**Predict:** technology grows by 4 percent a year. Is this enough for South Korea?""",
+    code('korea = pm.ramsey(country="South Korea", start=1970, productivity_growth=0.04)\nkorea.plot("data")'),
+    code('korea.plot("per person")'),
+    told(KOREA_GROWS),
     """`.sources()` says where each number comes from. You can use any country, and the years `start` and `end`.""",
     code("korea.sources()"),
     r"""## 9. The Euler equation in the data
@@ -222,6 +241,7 @@ The Ramsey model of Chapter 3, with every argument and every graph. For a lesson
 - `population_growth`: n. Without it: 0.01
 - `intertemporal_elasticity`: σ. Without it: 1
 - `productivity`: A. Without it: 1
+- `productivity_growth`: g, the growth of technology a year. Without it, technology stays as it is, as in the source book
 - `k0`: capital per person in year 0. Without it, the economy begins in its steady state
 - `depreciation_rate`: δ. Without it, there is no depreciation, as in the source book
 - `name`: the name of the economy
@@ -255,6 +275,9 @@ The Ramsey model of Chapter 3, with every argument and every graph. For a lesson
     code('pm.ramsey().predict(discount_rate=0.03, c="up")'),
     "## Depreciation",
     code("pm.ramsey(depreciation_rate=0.05, k0=2).plot()"),
+    r"## Growing technology" + "\n\n" + r"With `productivity_growth`, the letters $k$, $c$, and $y$ count per effective worker, and one more graph shows them per person.",
+    code('pm.ramsey(productivity_growth=0.02, k0=5).plot()'),
+    code('pm.ramsey(productivity_growth=0.02, k0=5).plot("per person")'),
     "## True data",
     code('bolivia = pm.ramsey(country="Bolivia")\nbolivia.plot("data")'),
     code("bolivia.sources()"),

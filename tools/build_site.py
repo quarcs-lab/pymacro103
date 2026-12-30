@@ -59,7 +59,21 @@ def frame(page: str, title: str, height: int, root: str) -> str:
     )
 
 
+PICTURES = DOCS / "images" / "institutions"  # tools/build_pictures.py makes them
+
+
+def closed(value: Graph) -> str:
+    """The data of the paper on institutions have no clear license, so the website shows a picture and no file with the numbers."""
+    return hashlib.sha1((value.title + value.text).encode()).hexdigest()[:10]
+
+
 def graph(value: Graph, root: str) -> str:
+    if "Acemoglu" in value._picture.source:
+        name = closed(value)
+        if not (PICTURES / f"{name}.png").exists():
+            raise RuntimeError(f"There is no picture {name}.png of {value.title!r} yet. Run tools/build_pictures.py.")
+        alt = value.text.replace('"', "'")
+        return f'![A picture. In Colab, this graph is live, with a list of all countries.]({root}images/institutions/{name}.png){{fig-alt="{alt}"}}\n'
     height = re.search(r"height:(\d+)px", value._repr_html_()[-200:]).group(1)
     return frame(value.page(), value.title, int(height), root)
 
@@ -215,18 +229,46 @@ def ink(text: str) -> str:
     return "".join(parts)
 
 
+def title_of(function: str) -> str:
+    return site_content.MODELS[function]["title"] if function in site_content.MODELS else site_content.WORDS[function][0]
+
+
 def chapter_page(name: str) -> str:
     """A notebook as a page: the words, the code, and what the code shows."""
-    title, _, first = notebook_content.NOTEBOOKS[name][0].partition("\n")
+    cells = notebook_content.NOTEBOOKS[name]()
+    title, _, first = cells[0].partition("\n")
     names: dict = {"pm": pm}
-    out = [front(title.removeprefix("# "), description=site_content.CHAPTER_WORDS), f"::: {{.pm-actions}}\n{colab(name)} {button('The model', '../models/ramsey.qmd')}\n:::\n\n"]
+    functions = next(f for n, _, f in site_content.CHAPTERS if n == name)
+    pages = " ".join(button(title_of(f), f"../models/{f}.qmd") for f in functions)
+    out = [front(title.removeprefix("# "), description=site_content.CHAPTER_WORDS[name]), f"::: {{.pm-actions}}\n{colab(name)} {pages}\n:::\n\n"]
     out.append(first.split("*A companion")[1].partition("\n\n")[2].partition("**How to use")[0] + "\n")
-    for part in notebook_content.NOTEBOOKS[name][1:]:
+    for part in cells[1:]:
         if isinstance(part, tuple):
             if part[1] != "INSTALL":
                 out.append(cell(part[1], names, "../"))
         elif part != notebook_content.AGAIN:
             out.append(boxes(part) + "\n\n")
+    return "".join(out)
+
+
+def short_page(name: str) -> str:
+    """The notebook of a function as a page, with the idea of the function in front of it."""
+    (title, question, idea), names = site_content.WORDS[name], {"pm": pm}
+    lesson = next(n for n, _, f in site_content.CHAPTERS if name in f)
+    out = [
+        front(title, subtitle=question, description=f"{question} The function pm.{name}() of pymacro103."),
+        f"::: {{.pm-actions}}\n[`pm.{name}()`]{{.pm-call}} {colab('reference/' + name)} {button('The lesson', '../chapters/' + lesson + '.qmd')}\n:::\n\n{idea}\n\n",
+    ]
+    last = ""
+    for part in notebook_content.NOTEBOOKS[f"reference/{name}"]()[1:]:
+        if isinstance(part, tuple):
+            out.append(cell(part[1], names, "../") if part[1] != "INSTALL" else "")
+        elif part.startswith("## The arguments"):
+            last = part  # the numbers of a function stand at the end of its page
+        elif part.startswith("## Sources"):
+            out.append(f"{last}\n\n{part}\n")
+        else:
+            out.append(part + "\n\n")
     return "".join(out)
 
 
@@ -258,13 +300,17 @@ NAMES: dict = {"pm": pm}
 
 
 def main() -> None:
-    for folder in FOLDERS:
+    for folder in FOLDERS if len(sys.argv) == 1 else []:
         shutil.rmtree(DOCS / folder, ignore_errors=True)
         (DOCS / folder).mkdir()
-    pages = {f"chapters/{notebook_content.CHAPTER}": chapter_page(notebook_content.CHAPTER)} | {f"models/{i}": model_page(i) for i in site_content.MODELS}
-    pages |= {f.stem.removeprefix("_"): filled(f.read_text(encoding="utf-8")) for f in (DOCS / "pages").glob("_*.qmd")}
+    wanted = [i for i in sys.argv[1:] if not i.startswith("-")]  # some pages only, while you write them
+    pages = {f"chapters/{n}": lambda n=n: chapter_page(n) for n, *_ in site_content.CHAPTERS}
+    pages |= {f"models/{i}": lambda i=i: model_page(i) for i in site_content.MODELS} | {f"models/{i}": lambda i=i: short_page(i) for i in site_content.WORDS}
+    pages |= {f.stem.removeprefix("_"): lambda f=f: filled(f.read_text(encoding="utf-8")) for f in (DOCS / "pages").glob("_*.qmd")}
     for name, text in pages.items():
-        (DOCS / f"{name}.qmd").write_text(ink(text), encoding="utf-8")
+        if wanted and not any(i in name for i in wanted):
+            continue
+        (DOCS / f"{name}.qmd").write_text(ink(text()), encoding="utf-8")
         print(name)
 
 

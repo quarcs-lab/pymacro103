@@ -170,6 +170,7 @@ class Engine:
                 known.update(names)
         self.moves, self.plan = {i: list(m) for i, m in eq.moves(lines).items()}, plan or {}
         self.drift = None if self.flow else self._drifts()
+        self.condition = None if self.flow else needs  # it has to be above zero, or the model has no answer
         self._memory: dict[tuple, dict[str, float]] = {}
         self.trails: dict[tuple, list] = {}
         self._paths: dict[tuple, list[dict[str, float]]] = {}
@@ -189,6 +190,8 @@ class Engine:
                 else:
                     answer = eq.newton(group, step["names"], v, np.array(step["near"]))
                     v.update(zip(step["names"], [NAN] * len(step["names"]) if answer is None else answer.tolist()))
+            if self.condition is not None and not value(self.condition, v) > 1e-9:
+                v |= {i: NAN for step in self.steps for i in step.get("names", [step.get("set")])}
             self._memory[key] = v
         return self._memory[key]
 
@@ -283,7 +286,7 @@ class Engine:
         return found
 
     def data(self) -> dict:
-        return {"steps": self.steps, "moves": self.moves, "plan": self.plan} | ({"flow": self.flow.data()} if self.flow else {}) | ({"drift": self.drift} if self.drift else {})
+        return {"steps": self.steps, "moves": self.moves, "plan": self.plan} | ({"flow": self.flow.data()} if self.flow else {}) | ({"drift": self.drift} if self.drift else {}) | ({"condition": self.condition} if self.condition is not None else {})
 
 
 def _div(a: float, b: float) -> float:

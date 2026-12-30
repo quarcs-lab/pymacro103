@@ -89,7 +89,8 @@ def _model(name: str, made: Model, help_of: dict) -> list:
         said = (getattr(type(made), method).__doc__ or "").strip().split("\n")[0]
         said += "" if needs == "islandia" else f" It needs {needs.removeprefix('islandia')}."
         first = list(type(made).graphs)[0] == graph
-        cells += [f"**{graph[0].upper() + graph[1:]}.** {said}" + (" Press **Play**, or move a slider and press **Step by step**." if first else ""), code(f'{needs}.plot("{graph}")')]
+        plays = first and made.plot(graph)._picture.clock is not None
+        cells += [f"**{graph[0].upper() + graph[1:]}.** {said}" + (" Press **Play**, or move a slider and press **Step by step**." if plays else " Move a slider, and press **Step by step**." if first else ""), code(f'{needs}.plot("{graph}")')]
     cells += _examples([e for e in help_of["examples"] if not re.fullmatch(rf'islandia = pm\.{name}\(\)|islandia\.plot\((".*")?\)', e[0])], "## Changes and other examples")
     moves = any(x.name and x.name.endswith("_dot") for x in made._lines)
     letter = next(i for i in made.inputs if made.arguments.get(i, "").endswith(("rate", "share", "growth")) or i == made.inputs[-1])

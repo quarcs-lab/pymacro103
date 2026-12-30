@@ -12,11 +12,13 @@ pymacro103 has its own copy of the engine of [pymacro102](https://github.com/qua
 - **Shocks that end or come later:** a plan says in which year a number changes, and everybody in the model knows it in year 0. The path arrives on the last saddle path exactly in that year.
 - **Wrong paths:** the recipe `trail` follows the economy from any first point.
 - **Full names in the code, letters in the graphs:** `discount_rate=0.03` in Python is ρ in the sliders and the sentences. `symbols` in the class of a model holds what a graph shows.
+- **Stocks without a jump:** a model with `dk/dt = …` and no letter that jumps follows its stocks from year to year with small steps (`_flow.onward`), also with several stocks and with numbers that change in some year.
+- **Models with a known solution:** when consumption has a formula, `t` is a stock with `dt/dt = 1`, and the equations hold the year (`models/_timed.py`, class `Announced`).
 - **Conditions of a model:** `needs = "ρ − n"` has to be above zero. If it is not, the graph explains why there is no answer.
 
 ## What is not here
 
-The data of the World Bank, the IMF, and the OECD, the studies with regressions, and `latest=True` stay in pymacro102 until a model needs them.
+The data of the IMF and `latest=True` stay in pymacro102 until a model needs them. The regressions here (`_regression.py`) are new, and they agree with statsmodels.
 
 ## How to bring over a correction from pymacro102
 

@@ -261,6 +261,7 @@
         if ("set" in step) v[step.set] = value(step.to, v);
         else Object.assign(v, this.together(step, v));
       }
+      if (this.model.condition !== undefined && !(value(this.model.condition, v) > 1e-9)) for (const step of this.model.steps) for (const i of step.names || [step.set]) v[i] = NaN;
       if (this.memory.size > 5000) this.memory.clear();
       this.memory.set(key, v);
       return v;

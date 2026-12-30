@@ -95,7 +95,8 @@ class HumanCapital(Timed):
 
     def share_limit(self, letter: str) -> float | None:
         if letter in ("α", "β") and {"α", "β"} <= self._numbers.keys():  # the two shares leave room for each other
-            return round(0.98 - self._numbers["β" if letter == "α" else "α"], 6)
+            other = "β" if letter == "α" else "α"
+            return max(self._numbers[letter], round(min(0.45, 0.9 - self._numbers[other]), 6))  # with both sliders at their ends, a steady state is still there
         return None
 
     def _solve(self) -> None:
@@ -189,7 +190,7 @@ class HumanCapital(Timed):
         )  # fmt: skip
         note = Drawing(self)
         note.line([0, 0.9], [35, 35], GRAY, "2 percent of the gap closes in a year", width=1.4, dash="dot")
-        note.note(0.01, 35, "2 percent a year, as in many studies", GRAY, xanchor="left", yanchor="top")
+        note.note(0.6, 35, "2 percent of the gap a year", GRAY, xanchor="right", yanchor="top")
         for t in note.data:
             for key in ("twin", "key", "long"):
                 t.pop(key, None)

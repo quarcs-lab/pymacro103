@@ -45,4 +45,22 @@ mine
 mine.plot(x="K", y="q")
 ```
 
-The model needs one stock and one jump. Larger models come in later versions.
+## Models without a jump
+
+When no letter can jump, a model can have several stocks. This economy uses up a resource R to produce, and it saves a part of its output. **Predict:** can income last when the resource ends?
+
+```{run}
+island = pm.learn.model("""
+    s = 0.3                       # saving rate
+    d = 0.05                      # depreciation
+    e = 0.02                      # part of the resource used each year
+    K0 = 5                        # capital in year 0
+    R0 = 100                      # resource in year 0
+    y = K^0.4 (e R)^0.3           # output
+    dK/dt = s y - d K             # capital
+    dR/dt = -e R                  # the resource
+""")
+island.simulate(years=100).plot("y")
+```
+
+A model with a jump needs one stock and one letter that jumps. Larger models of this kind come in later versions.

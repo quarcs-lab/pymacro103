@@ -20,13 +20,13 @@ Advanced macroeconomics for students of development and public policy.
 :::
 
 ::: {.hero-cta}
-[Start with the Ramsey model](chapters/ch03-the-ramsey-model.qmd){.pm-btn .pm-btn--primary}
-[All graphs of the model](models/ramsey.qmd){.pm-btn .pm-btn--app}
+[Start with the Solow model](chapters/ch02-the-solow-model.qmd){.pm-btn .pm-btn--primary}
+[See all lessons](#the-lessons){.pm-btn .pm-btn--app}
 [How to write an equation](equations.qmd){.pm-btn .pm-btn--app}
-[Open in Colab](https://colab.research.google.com/github/quarcs-lab/pymacro103/blob/main/notebooks/ch03-the-ramsey-model.ipynb){.pm-btn .pm-btn--colab data-pm-notebook="ch03-the-ramsey-model" target="_blank" rel="noopener"}
+[Open in Colab](https://colab.research.google.com/github/quarcs-lab/pymacro103/blob/main/notebooks/ch02-the-solow-model.ipynb){.pm-btn .pm-btn--colab data-pm-notebook="ch02-the-solow-model" target="_blank" rel="noopener"}
 :::
 
-**pymacro103** holds the models of advanced macroeconomics. It is the companion library of the book Advanced Macroeconomics: An Interactive Python Approach (Macro 103), by Carlos Mendez. This first version has one model, the Ramsey model of Chapter 3.
+**pymacro103** holds the models of advanced macroeconomics. It is the companion library of the book Advanced Macroeconomics: An Interactive Python Approach (Macro 103), by Carlos Mendez. This version has the models of growth.
 
 ## Try it now
 
@@ -34,6 +34,30 @@ Every path in this economy obeys the same two equations, and only one of them le
 
 ```{show}
 pm.ramsey().plot()
+```
+
+## The lessons
+
+Each lesson asks you to predict first, and then shows you what happens.
+
+- [Chapter 2: The Solow model](chapters/ch02-the-solow-model.qmd). Saving, the golden rule, better technology, and convergence in the data.
+- [Chapter 3: The Ramsey model](chapters/ch03-the-ramsey-model.qmd). Type its two equations, follow the saddle path, and compare the model with South Korea.
+- [Chapter 4: The small open economy](chapters/ch04-the-small-open-economy.qmd). When a country should borrow, and when it should not.
+- [Chapter 5: Lasting growth](chapters/ch05-lasting-growth.qmd). Human capital, the AK model, learning by doing, and a poverty trap.
+- [Chapter 6: Growth from ideas](chapters/ch06-growth-from-ideas.qmd). New goods, better goods, and ideas that become harder to find.
+- [Chapter 7: Why some countries are rich](chapters/ch07-why-some-countries-are-rich.qmd). Growth accounting, development accounting, and the Solow model with human capital in the data.
+- [Chapter 8: Institutions and income](chapters/ch08-institutions-and-income.qmd). A famous instrument, and the doubts about it.
+
+## The same shock, two economies
+
+Productivity falls by 10 percent for five years. The first country can borrow abroad, and the second one lives alone. **Predict:** what does each of them use to keep its consumption up?
+
+```{run}
+pm.small_open_economy().change(productivity=0.9, lasts=5).plot()
+```
+
+```{run}
+pm.ramsey().change(productivity=0.9, lasts=5).plot("over time")
 ```
 
 ## Two ways to work
@@ -61,16 +85,14 @@ pm.ramsey(k0=8).plot("over time")
 
 ## Put your country into the model
 
-True data set the capital share, population growth, productivity, and the first capital of more than 180 countries. **Predict:** how much of the growth of Bolivia comes from more capital?
+True data set the numbers of a model for more than 180 countries. **Predict:** a worker in Bolivia produces about one eighth of what a worker in the United States produces. Is the reason capital, schooling, or something else?
 
 ```{run}
-pm.ramsey(country="Bolivia").plot("data")
+pm.development_accounting(country="Bolivia").plot()
 ```
 
 ## More
 
-- [The lesson of Chapter 3](chapters/ch03-the-ramsey-model.qmd): questions, predictions, and answers
-- [Consumption growth and the interest rate](models/consumption_growth_and_interest_rate.qmd): the Euler equation in the data
 - [How to write an equation](equations.qmd): stocks, jumps, and steady states
 - [The data](data.qmd): countries, variables, sources, and your own table
 - The sister libraries: [pymacro101](https://quarcs-lab.github.io/pymacro101/) for a first course, and [pymacro102](https://quarcs-lab.github.io/pymacro102/) for intermediate macroeconomics

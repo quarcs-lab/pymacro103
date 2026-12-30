@@ -22,6 +22,7 @@ NARROW = -3.4  # the model itself predicts smaller differences
 class Physical(World):
     """The world with one kind of capital. A share of 1 has no steady state, so the slider stops before it."""
 
+    meaning = World.meaning | {"capital_share": "the part of income that goes to capital, α"}
     reach = World.reach | {"capital_share": (0.1, 0.75)}
     limits = World.limits | {"capital_share": (0.01, 0.9, "It is a fraction, so one third is 1/3.")}
 

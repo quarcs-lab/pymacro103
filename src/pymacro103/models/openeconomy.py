@@ -48,6 +48,9 @@ def rows_for(letters: set[str]) -> list[str]:
     ]  # fmt: skip
 
 
+RULE = "The interest rate has to be higher than the growth rate of consumption, r > σ (r − ρ). If not, no plan is the best one."
+
+
 class SmallOpenEconomy(Announced):
     """A country that is too small to move the interest rate of the world."""
 
@@ -56,6 +59,9 @@ class SmallOpenEconomy(Announced):
     arguments = {"α": "capital_share", "r": "world_interest_rate", "ρ": "discount_rate", "σ": "intertemporal_elasticity", "A": "productivity", "A_2": "later_productivity", "a": "wealth"}
     symbols = {"a": "a₀", "A_2": "A₂"} | SYMBOLS
     also = {"a0": "a", "a_0": "a"}
+    needs = "r − σ (r − ρ)"
+    no_path = f"{RULE} Move ρ up or σ down."
+    main_answer = "c"
     later = {"A": "A_2"}
     stocks = ("a",)
     example = "da/dt = r a + w − c"
@@ -96,7 +102,7 @@ class SmallOpenEconomy(Announced):
     def _solve(self) -> None:
         v = self._numbers
         if {"r", "ρ", "σ"} <= v.keys() and not v["r"] - v["σ"] * (v["r"] - v["ρ"]) > 1e-9:
-            raise ValueError("The interest rate has to be higher than the growth rate of consumption, r > σ (r − ρ). If not, no plan is the best one.")
+            raise ValueError(RULE)
         super()._solve()
 
     def change(self, *lines: str, name: str | None = None, lasts: int | None = None, begins: int | None = None, foreign_assets: float | None = None, **new):

@@ -96,7 +96,7 @@ Type the model. A space means "times", and ^ means "to the power of".""",
         told(f"Capital per person is 2. Investment adds {show(0.2 * low['y'])} a year, and new people and depreciation need {show(0.12)}. So capital grows by {show(low['k_dot'])} a year. After ten years, it is {at(low, 'k', 10)}. With one step for each year, as in pymacro102, it would be {show(yearly)}."),
         r"""## 3. The diagram
 
-The green line is what people save, and the other line is what the economy needs to keep $k$ as it is.
+One line is what people save. The other one is what the economy needs to keep $k$ as it is.
 
 **Predict:** where does capital stop growing?
 
@@ -204,7 +204,7 @@ A person owns the wealth $a = k + b$: capital at home, and foreign assets $b$. W
 
 All together, people consume what their wealth and all their future wages pay forever: $c = r\,(a + w/r)$ when $r = \rho$.""",
         code(typed("small_open_economy") + "\n\nislandia.steps()"),
-        told("The discount rate is 3 percent and the world pays 4 percent. So people are patient, consumption grows by 1 percent a year, and the country lends to the world. Look at two lines: k does not depend on ρ, and c does not depend on k alone. In an open economy, the plans for investment and for saving are separate."),
+        told("The discount rate is 3 percent and the world pays 4 percent. So people are patient, consumption grows by 1 percent a year, and the country lends to the world. Look at two lines: k does not depend on ρ. And c depends on the wealth of the people, and not on where this wealth works. In an open economy, the plans for investment and for saving are separate."),
         """## 2. Who owns the capital?
 
 **Predict:** the world interest rate falls from 4 to 3 percent. What happens to capital at home, and who pays for it?
@@ -225,7 +225,7 @@ Now the same fall lasts five years, and everybody knows this.
 
 **Predict:** does consumption fall more or less? What happens to foreign assets?""",
         code("pm.small_open_economy().change(productivity=0.9, lasts=5).plot(steps=True)"),
-        told(f"Output falls as before, to {show(short['y'])}, but consumption falls only to {show(short['c'])}. People spread the loss over all years to come. So the country borrows: the current account is {show(short['CA'])} percent of output. In year 5, output is back. Consumption does not jump, and it stays a little lower forever, because the debt costs interest. Such a deficit is no mistake."),
+        told(f"Output falls as before, to {show(short['y'])}, but consumption falls only to {show(short['c'])}. People spread the loss over all years to come. So the country borrows: the current account is −{show(-short['CA'])} percent of output. In year 5, output is back. Consumption does not jump, and it stays a little lower forever, because the debt costs interest. Such a deficit is no mistake."),
         """How long is a short time? The next graph shows the first jump of consumption, and the first current account, for bad times of every length.""",
         code('pm.small_open_economy().change(productivity=0.9, lasts=5).plot("how long")'),
         told("When the bad time is short, the country borrows much and consumption hardly moves. When it is long, consumption adjusts and there is little borrowing. A government has to know which of the two it faces, and in the middle of a crisis nobody knows."),
@@ -392,7 +392,7 @@ $$i = \left(1 - \frac{1}{\lambda}\right) B\,L - \frac{\rho}{\lambda}, \qquad g =
         """**Predict:** can a market have too much research?""",
         code("pm.quality_ladder().plot()"),
         code("pm.quality_ladder(research_productivity=0.05, step_size=1.5).plot()"),
-        told(f"Yes, and this is new. In the first graph, the market has too little research: later firms build on each idea for free. In the second one, it has too much: growth is {pc(small['g'], 2)} percent, and the best plan has {pc(small['g_S'], 2)} percent. A new firm adds only its step, but it takes all the profit of the old firm. This profit is no gain for the economy. It only moves from one firm to another. Which effect is larger depends on the numbers."),
+        told(f"Yes, and this is new. In the first graph, the market has too little research: later firms build on each idea for free. In the second one, it has too much: growth is {show(100 * small['g'])} percent, and the best plan has {show(100 * small['g_S'])} percent. A new firm adds only its step, but it takes all the profit of the old firm. This profit is no gain for the economy. It only moves from one firm to another. Which effect is larger depends on the numbers."),
         """## 4. Research in the data
 
 **Predict:** countries spend more and more on research. Did their growth become faster?""",
@@ -405,7 +405,7 @@ One small change repairs this. Now a new idea is harder to find when many ideas 
 
 $$\dot{M} = B\,Z\,M^{1-\beta}, \qquad g^* = \frac{n}{\beta}$$
 
-In the long run, growth depends only on the growth of the number of researchers.
+In the long run, growth depends on how fast the number of researchers grows, and on β. It does not depend on how many researchers there are.
 
 **Predict:** the part of the people who do research doubles, from 5 to 10 percent. What happens to growth?""",
         code("pm.semi_endogenous_growth().change(research_share=0.1).plot(steps=True)"),
@@ -468,10 +468,10 @@ $$y = \left(\frac{K}{Y}\right)^{\frac{\alpha}{1-\alpha}} \times h \times A$$
 
 This form counts capital relative to output. When a better technology brings more capital, the gain belongs to $A$.""",
         code(typed("development_accounting") + "\n\nislandia.steps()"),
-        """**Predict:** a worker in Bolivia produces about one eighth of what a worker in the United States produces. Which part is the largest?""",
+        """**Predict:** a worker in Bolivia produces about one eighth of what a worker in the United States produces. Which part explains the most?""",
         code('pm.development_accounting(country="Bolivia").plot()'),
         code('pm.development_accounting(country="Bolivia").plot("data")'),
-        told(f"The part of capital is {show(level['from capital'])}, so Bolivia has almost as much capital for each dollar of output. The part of human capital is {show(level['h'])}. Productivity is {show(level['A'])}, and it explains {show(level['share_A'])} percent of the gap in logs. Among all countries, productivity is also the largest part. Compared with Chile, output per worker is {show(chile['y'])}, and productivity is {show(chile['A'])}."),
+        told(f"The part of capital is {show(level['from capital'])}, so Bolivia has almost as much capital for each dollar of output. The part of human capital is {show(level['h'])}. Productivity is {show(level['A'])}, and it explains {level['share_A']:.0f} percent of the gap in logs. Among all countries, productivity is also the largest part. Compared with Chile, output per worker is {show(chile['y'])}, and productivity is {show(chile['A'])}."),
         r"""## 3. Can schooling save the Solow model?
 
 In Chapter 2, the model needed a capital share of two thirds to explain the incomes of the world, and in the national accounts it is about one third. N. G. Mankiw, D. Romer, and D. Weil (1992) had an idea: the other third is human capital. In the steady state,
@@ -534,7 +534,7 @@ So the mortality of settlers, 200 years ago, can serve as an **instrument**. It 
 - **Relevance:** it changes the institutions of today. The data can show this.
 - **Exclusion:** it changes the income of today only through institutions. No data can prove this.
 
-**Predict:** is the line of the first graph rising or falling?""",
+**Predict:** where more settlers died, is property safer today or less safe?""",
         code('ajr.plot("instrument")'),
         told("High mortality goes with less protection today, and with lower income today. The estimate with the instrument is the ratio of the two slopes: how much income changes, for each point of institutions that the old mortality moved. It is about 0.9, and so it is larger than the simple slope. The authors say that errors in the measure of institutions are the reason."),
         """## 3. The table
@@ -551,7 +551,7 @@ Diseases of the past are also diseases of the present, and sick people produce l
         code('ajr.plot("exclusion")'),
         """## 5. Other samples
 
-Australia, Canada, New Zealand, and the United States are special: many settlers brought not only rules, but also themselves, with their schooling.
+Australia, Canada, New Zealand, and the United States are special. Many settlers stayed there for good. They brought their schooling and their trade, and not only their rules.
 
 **Predict:** what happens to the estimate without them?""",
         code('ajr.table("samples")'),
@@ -560,7 +560,7 @@ Australia, Canada, New Zealand, and the United States are special: many settlers
 
 1. Use `pm.institutions_and_income("without Africa")`. Is the instrument still strong?
 2. Which other instrument could you use? Say for it what the two conditions mean.
-3. Botswana and Zimbabwe are neighbors. Find both points with the list below the first graph. What does history say about them?
+3. Singapore and Indonesia are neighbors. Find both points with the list below the first graph. What does history say about them?
 4. Institutions changed in some countries within a few years. Which country would you study, and with which data?""",
         sources(7, "D. Acemoglu, S. Johnson, and J. A. Robinson (2001), The Colonial Origins of Comparative Development, American Economic Review 91, 1369–1401.", own="The question follows"),
     ]

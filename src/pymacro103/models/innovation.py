@@ -138,6 +138,7 @@ class ExpandingVarieties(Ideas):
         return self._against("m", (1.02, level(3, calc("*", _now(self, "m"), 1.1))), "Price divided by cost, 1/α", self.MOVES, "Move the markup close to 1. Why does nobody do research then?", "without a price above the cost, nobody could pay for research", "Prices, profits, and growth in ")
 
     def _draw_over_time(self) -> Graph:
+        """Output per person in the market economy and with the best plan, on a ratio scale."""
         slope = "The slope of the line is another one forever, and there is no slow transition."
         return self._paths(dict.fromkeys(self.MOVES, slope), "Raise L. Which line becomes steeper by more?", "the best plan starts with fewer goods to consume, because more people do research, and it wins later")
 
@@ -210,6 +211,7 @@ class QualityLadder(Ideas):
         return self._against("λ", (1.02, level(2.6, calc("*", _now(self, "λ"), 1.1))), "How many times as good a new version is, λ", self.MOVES, "Lower B to 0.05. For which λ does the market have too much research?", "a new firm adds its step to the old quality, but it takes all profits of the old firm", "Steps of quality and growth in ")
 
     def _draw_over_time(self) -> Graph:
+        """Output per person in the market economy and with the best plan, on a ratio scale."""
         slope = "The slope of the line is another one forever, and there is no slow transition."
         return self._paths(dict.fromkeys(self.MOVES, slope), "Lower λ to 1.15. Does research still pay?", "quality grows by ln λ with each innovation, and there are i innovations a year for each good")
 

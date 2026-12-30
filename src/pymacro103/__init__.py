@@ -44,7 +44,7 @@ from pymacro103.models.ramseydata import consumption_growth_and_interest_rate
 from pymacro103.models.solow import solow
 from pymacro103.models.twocapitals import human_capital, poverty_trap
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 __all__ = [
     "ak", "augmented_solow", "consumption_growth_and_interest_rate", "convergence", "current_account", "data", "development_accounting", "expanding_varieties", "growth_accounting", "human_capital", "income_since_1820", "institutions_and_income", "learn", "learning_by_doing", "long_run_growth",
     "poverty_trap", "quality_ladder", "ramsey", "research_spending", "save", "semi_endogenous_growth", "small_open_economy", "solow", "table", "world_population",

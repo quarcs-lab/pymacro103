@@ -24,14 +24,68 @@ website:
     logo: images/logo-navbar.svg
     logo-alt: "pymacro103"
     left:
-      - text: "Chapter 3"
-        file: chapters/ch03-the-ramsey-model.qmd
+      - text: "Lessons"
+        menu:
+          - text: "2. The Solow model"
+            file: chapters/ch02-the-solow-model.qmd
+          - text: "3. The Ramsey model"
+            file: chapters/ch03-the-ramsey-model.qmd
+          - text: "4. The small open economy"
+            file: chapters/ch04-the-small-open-economy.qmd
+          - text: "5. Lasting growth"
+            file: chapters/ch05-lasting-growth.qmd
+          - text: "6. Growth from ideas"
+            file: chapters/ch06-growth-from-ideas.qmd
+          - text: "7. Why some countries are rich"
+            file: chapters/ch07-why-some-countries-are-rich.qmd
+          - text: "8. Institutions and income"
+            file: chapters/ch08-institutions-and-income.qmd
       - text: "Models"
         menu:
+          - text: "The Solow model"
+            file: models/solow.qmd
           - text: "The Ramsey model"
             file: models/ramsey.qmd
+          - text: "The small open economy"
+            file: models/small_open_economy.qmd
+          - text: "Human capital"
+            file: models/human_capital.qmd
+          - text: "The AK model"
+            file: models/ak.qmd
+          - text: "Learning by doing"
+            file: models/learning_by_doing.qmd
+          - text: "A poverty trap"
+            file: models/poverty_trap.qmd
+          - text: "More kinds of goods"
+            file: models/expanding_varieties.qmd
+          - text: "Better goods"
+            file: models/quality_ladder.qmd
+          - text: "Ideas that become harder to find"
+            file: models/semi_endogenous_growth.qmd
+          - text: "Growth accounting"
+            file: models/growth_accounting.qmd
+          - text: "Development accounting"
+            file: models/development_accounting.qmd
+      - text: "True data"
+        menu:
+          - text: "Income since 1820"
+            file: models/income_since_1820.qmd
+          - text: "Convergence"
+            file: models/convergence.qmd
           - text: "Consumption growth and the interest rate"
             file: models/consumption_growth_and_interest_rate.qmd
+          - text: "The current account"
+            file: models/current_account.qmd
+          - text: "Growth in the long run"
+            file: models/long_run_growth.qmd
+          - text: "Spending on research"
+            file: models/research_spending.qmd
+          - text: "World population"
+            file: models/world_population.qmd
+          - text: "The Solow model with human capital in the data"
+            file: models/augmented_solow.qmd
+          - text: "Institutions and income"
+            file: models/institutions_and_income.qmd
       - text: "Equations"
         file: equations.qmd
       - text: "Data"

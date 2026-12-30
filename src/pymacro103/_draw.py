@@ -340,6 +340,8 @@ class Drawing:
         """An axis that holds the curves of the start with some room, and grows for the curves of now."""
         values = [v for s in starts for v in _flat(self.value_of(s))]
         high, low = max([0, *values]), min([0, *values])
+        if max(high, -low) < 1e-8:  # capital minus the same capital can leave a dust of 0.00000000004
+            high = low = 0
         size = max(high, -low) or 1
 
         def end(sign: int):
@@ -552,8 +554,10 @@ class Drawing:
             for one in self.sliders(self.others([s["letter"] for s in sliders])):
                 sliders = [*sliders, one | {"kind": kind, "extra": True}]
         self.settle()
-        if self.steps and self.engine.flow:  # the steps are true only when each of their pictures has a saddle path
-            jump = self.engine.flow.jump
+        if self.engine.condition is not None:
+            story = story | {"answer": self.now(self.model.main_answer), "none": self.model.no_path}
+        if self.steps and (self.engine.flow or self.engine.condition is not None):  # the steps are true only when each of their pictures has a saddle path
+            jump = self.engine.flow.jump if self.engine.flow else self.model.main_answer
             each = [self.now(jump), *(self.now(jump, start=[i]) for i in self._needed_letters())]
             self.steps |= {"able": both(self.steps["able"], *(calc("-", 1e12, calc("size", x)) for x in each)), "why": self.steps["why"] or self.model.no_path}
         if not self.named and self.model.of_data and self.model.true is not None:  # a slider left the data

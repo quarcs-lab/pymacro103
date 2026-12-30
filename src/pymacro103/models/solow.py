@@ -230,7 +230,7 @@ class Solow(Timed):
         reasons = growth_reasons(d)
         if self._as_taught() and not d.named and not self._switch:
             one_by_one(d, words("The distance between the curve and the line is the growth rate of capital per person: ", percent(d.start("g_k")), " percent. It is zero where they cross, at k* = ", old, "."), [
-                ([i], [("plain" if i == "k" else "turn" if i in ("n", "g", "δ") else "shift", words(_moved_line(i, rate)), words(_because(d, i, reasons[i]), "The growth rate goes from ", percent(d.start("g_k")), " to ", g, " percent, and the steady state from ", old, " to ", new, ". ", reasons[i][2]))])
+                ([i], [("plain" if i == "k" else "turn" if i in ("n", "g", "δ") else "shift", words(_moved_line(i, rate)), words(_because(d, i, reasons[i]), goes(d, "The growth rate", g, percent(d.start("g_k")), " percent"), ", and ", goes(d, "the steady state", new, old), ". ", reasons[i][2]))])
                 for i in letters if i in reasons
             ], words("Together, the growth rate is ", g, " percent, and the steady state is k* = ", new, "."))  # fmt: skip
         return d.finish(

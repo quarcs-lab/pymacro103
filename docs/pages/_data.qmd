@@ -38,9 +38,25 @@ pm.data()
 pm.data("variables")
 ```
 
+## Functions with true data
+
+- [`pm.income_since_1820()`](models/income_since_1820.qmd): Income since 1820
+- [`pm.convergence()`](models/convergence.qmd): Convergence
+- [`pm.consumption_growth_and_interest_rate()`](models/consumption_growth_and_interest_rate.qmd): Consumption growth and the interest rate
+- [`pm.current_account()`](models/current_account.qmd): The current account
+- [`pm.long_run_growth()`](models/long_run_growth.qmd): Growth in the long run
+- [`pm.research_spending()`](models/research_spending.qmd): Spending on research
+- [`pm.world_population()`](models/world_population.qmd): World population
+- [`pm.augmented_solow()`](models/augmented_solow.qmd): The Solow model with human capital in the data
+- [`pm.institutions_and_income()`](models/institutions_and_income.qmd): Institutions and income
+
 ## Sources and licenses
 
 - **Penn World Table 11.0**, Feenstra, Inklaar, and Timmer (2015), CC BY 4.0
+- **Maddison Project Database 2023**, Bolt and van Zanden (2024), CC BY 4.0
+- **World Development Indicators**, World Bank, CC BY 4.0: schooling, the current account, saving, investment, research spending, and world population since 1960
+- **World population before 1950**: U.S. Census Bureau, public domain
+- **Institutions and settler mortality**: Acemoglu, Johnson, and Robinson (2001). These data have no clear license, so the library holds no copy, and `pm.institutions_and_income()` downloads them when you run it
 - **United States by quarter**: U.S. Bureau of Economic Analysis and Board of Governors of the Federal Reserve System, via FRED, October 15, 2026, public domain
 - **Groups of countries**: World Bank, CC BY 4.0, and the member lists of the OECD, the G7, the G20, and the euro area
 

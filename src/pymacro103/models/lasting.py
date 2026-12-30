@@ -54,6 +54,9 @@ def ak_rows(letters: set[str]) -> list[str]:
     ]  # fmt: skip
 
 
+RULE = "Consumption has to be above zero: (1 − σ) A + σ ρ > 0. If not, people would save all their income for a future that never comes, and no plan is the best one."
+
+
 class AK(Announced):
     """Output is proportional to capital, so growth never slows down."""
 
@@ -63,6 +66,9 @@ class AK(Announced):
     symbols = {"k": "k₀", "A_2": "A₂", "ρ_2": "ρ₂"} | SYMBOLS
     also = {"k0": "k", "k_0": "k"}
     later = {"A": "A_2", "ρ": "ρ_2"}
+    needs = "(1 − σ) A + σ ρ"
+    no_path = f"{RULE} Move ρ up or A down."
+    main_answer = "c"
     example = "dk/dt = A k − c"
     positive = ("A", "ρ", "σ", "k", "A_2", "ρ_2")
     parts = ("ρ", "ρ_2")
@@ -91,13 +97,15 @@ class AK(Announced):
 
     def _read(self, text: str) -> None:
         super()._read(text)
+        if "A_2" in self._numbers:  # both the numbers of today and the ones of later
+            self.needs = "min((1 − σ) A + σ ρ, (1 − σ) A_2 + σ ρ_2)"
         self.graphs = {i: v for i, v in type(self).graphs.items() if i == "over time" or not self._switch_words()}  # the others have no time
 
     def _solve(self) -> None:
         v = self._numbers
         for a, r in (("A", "ρ"), ("A_2", "ρ_2")):
             if {a, r, "σ"} <= v.keys() and not (1 - v["σ"]) * v[a] + v["σ"] * v[r] > 1e-9:
-                raise ValueError("Consumption has to be above zero: (1 − σ) A + σ ρ > 0. If not, people would save all their income for a future that never comes, and no plan is the best one.")
+                raise ValueError(RULE)
         super()._solve()
 
     def _draw_over_time(self) -> Graph:
