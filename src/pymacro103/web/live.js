@@ -50,7 +50,7 @@
   }
 
   // Continuous time: the steady state, the eigenvalues, and the saddle path. The file _flow.py explains every step --------------
-  const CLOSE = 1e-4, STEP = 0.1, FAR = 40, QUARTER = 0.25, CALM = 1e-10, ALWAYS = 9999;
+  const CLOSE = 1e-4, STEP = 0.1, FAR = 40, QUARTER = 0.25, CALM = 1e-10, SHORT = 0.01, ALWAYS = 9999;
   class Flow {
     constructor(d) { Object.assign(this, d); this.known = new Map(); }
     rates(numbers) {
@@ -188,6 +188,19 @@
       return found;
     }
   }
+  function onward(f, x) {                         // stocks one year later, when nothing jumps
+    let left = 1;
+    while (left > 1e-12) {
+      const s1 = f(x);
+      let h = Math.min(left, QUARTER);
+      x.forEach((a, i) => { if (a > 0 && s1[i]) h = Math.min(h, Math.max((0.1 * a) / Math.abs(s1[i]), SHORT)); });
+      h = Math.min(h, left);
+      const s2 = f(x.map((a, i) => a + (h / 2) * s1[i])), s3 = f(x.map((a, i) => a + (h / 2) * s2[i])), s4 = f(x.map((a, i) => a + h * s3[i]));
+      x = x.map((a, i) => a + (h / 6) * (s1[i] + 2 * s2[i] + 2 * s3[i] + s4[i])); left -= h;
+      if (!x.every(Number.isFinite)) return x.map(() => NaN);
+    }
+    return x;
+  }
   const good = (...all) => all.every((x) => x > 0 && Number.isFinite(x));
   function follow(f, k, c, years, most) {         // from any first point, also from one that is not on the saddle path
     const found = [[k, c]], step = 0.1;
@@ -289,7 +302,7 @@
       const key = JSON.stringify([numbers, years]);
       if (this.paths.has(key)) return this.paths.get(key);
       if (this.paths.size > 60) this.paths.clear();
-      if (this.flow) { this.paths.set(key, this.flows(numbers, years)); return this.paths.get(key); }
+      if (this.flow || this.model.drift) { this.paths.set(key, this.flow ? this.flows(numbers, years) : this.stocks(numbers, years)); return this.paths.get(key); }
       const now = { ...numbers }, found = [];
       const number = (x) => (typeof x === "string" ? numbers[x] : x);   // a shock can last "length" years
       for (let t = 0; t <= years; t++) {
@@ -307,9 +320,23 @@
       this.paths.set(key, found);
       return found;
     }
-    flows(numbers, years) {                       // the same in continuous time, where everybody knows the whole plan in year 0
+    planned(numbers) {                            // the numbers at each moment of the plan
       const number = (x) => (typeof x === "string" ? numbers[x] : x), plan = Object.entries(this.model.plan);
-      const at = (t) => { const v = { ...numbers }; for (const [i, p] of plan) if (!(number(p.first) <= t && t < number(p.last))) v[i] = number(p.rest); return v; };
+      return [(t) => { const v = { ...numbers }; for (const [i, p] of plan) if (!(number(p.first) <= t && t < number(p.last))) v[i] = number(p.rest); return v; }, number, plan];
+    }
+    stocks(numbers, years) {                      // nothing jumps: each stock goes on from where it is
+      const [at] = this.planned(numbers), names = Object.keys(this.model.drift.stocks), changes = Object.values(this.model.drift.stocks), found = [];
+      const steps = this.model.drift.steps.map((n) => this.model.steps[n]), put = (here, x) => { const v = { ...here }; names.forEach((i, n) => { v[i] = x[n]; }); return v; };
+      let x = names.map((i) => numbers[i]);
+      for (let t = 0; t <= years; t++) {
+        const here = at(t);
+        found.push(this.run(put(here, x)));
+        if (t < years) x = onward((y) => { const v = put(here, y); for (const s of steps) v[s.set] = value(s.to, v); return changes.map((i) => v[i]); }, x);
+      }
+      return found;
+    }
+    flows(numbers, years) {                       // the same in continuous time, where everybody knows the whole plan in year 0
+      const [at, number, plan] = this.planned(numbers);
       const times = [...new Set(plan.flatMap(([, p]) => [number(p.first), number(p.last)]).filter((t) => t > 0 && t < ALWAYS).map((t) => Math.round(t)))].sort((a, b) => a - b);
       const pieces = times.map((t, i) => [t - (i ? times[i - 1] : 0), this.flow.arms(at(i ? times[i - 1] : 0))]), last = this.flow.arms(at(times.length ? times[times.length - 1] : 0)), k = numbers[this.flow.stock];
       return (times.length ? switched(pieces, last, k, years) : last.path(k, years)).map(([x, y], t) => this.run({ ...at(t), [this.flow.stock]: x }, y));

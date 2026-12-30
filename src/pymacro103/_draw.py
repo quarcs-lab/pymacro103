@@ -1487,13 +1487,7 @@ def _kinks(tree: object) -> bool:
     return tree[0] == "call" and tree[1] in ("min", "max") or any(_kinks(x) for x in (tree[2] if tree[0] == "call" else tree[1:]))
 
 
-def _letters(tree: object) -> set[str]:
-    if isinstance(tree, str):
-        return {tree}
-    if isinstance(tree, list):
-        inside = tree[2] if tree[0] == "call" else tree[1:]
-        return set().union(*(_letters(x) for x in inside))
-    return set()
+_letters = eq.names_in
 
 
 def _flat(x: object) -> list[float]:

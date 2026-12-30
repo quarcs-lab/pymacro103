@@ -18,7 +18,7 @@ import numpy as np
 import plotly.graph_objects as go
 
 from pymacro103 import _equations as eq
-from pymacro103._flow import follow, switched
+from pymacro103._flow import follow, onward, switched
 from pymacro103._look import QUIET, look
 from pymacro103._words import clean, show, the
 
@@ -169,6 +169,7 @@ class Engine:
                 self.groups.append(group)
                 known.update(names)
         self.moves, self.plan = {i: list(m) for i, m in eq.moves(lines).items()}, plan or {}
+        self.drift = None if self.flow else self._drifts()
         self._memory: dict[tuple, dict[str, float]] = {}
         self.trails: dict[tuple, list] = {}
         self._paths: dict[tuple, list[dict[str, float]]] = {}
@@ -198,8 +199,8 @@ class Engine:
             return self._paths[key]
         if len(self._paths) > 60:
             self._paths.clear()
-        if self.flow:
-            self._paths[key] = self._flows(numbers, years)
+        if self.flow or self.drift:
+            self._paths[key] = self._flows(numbers, years) if self.flow else self._stocks(numbers, years)
             return self._paths[key]
         now, found = dict(numbers), []
 
@@ -225,6 +226,16 @@ class Engine:
         """The same in continuous time. A plan says when a number changes: {"ρ": {"first": 0, "last": "lasts", "rest": 0.04}} is a
         discount rate that is back at 0.04 when `lasts` years are over. Everybody knows the whole plan in year 0."""
 
+        at, number = self._planned(numbers)
+        times = sorted({round(t) for p in self.plan.values() for t in (number(p["first"]), number(p["last"])) if 0 < t < eq.ALWAYS})
+        pieces = [(b - a, self.flow.arms(at(a))) for a, b in zip([0, *times], times)]
+        last, k = self.flow.arms(at(times[-1] if times else 0)), numbers[self.flow.stock]
+        path = switched(pieces, last, k, years) if times else last.path(k, years)
+        return [self.run(at(t) | {self.flow.stock: x}, y) for t, (x, y) in enumerate(path)]
+
+    def _planned(self, numbers: dict[str, float]) -> tuple:
+        """The numbers at each moment of the plan."""
+
         def number(x: float | str) -> float:
             return numbers[x] if isinstance(x, str) else x
 
@@ -232,14 +243,47 @@ class Engine:
             other = {i: number(p["rest"]) for i, p in self.plan.items() if not number(p["first"]) <= t < number(p["last"])}
             return numbers | other
 
-        times = sorted({round(t) for p in self.plan.values() for t in (number(p["first"]), number(p["last"])) if 0 < t < eq.ALWAYS})
-        pieces = [(b - a, self.flow.arms(at(a))) for a, b in zip([0, *times], times)]
-        last, k = self.flow.arms(at(times[-1] if times else 0)), numbers[self.flow.stock]
-        path = switched(pieces, last, k, years) if times else last.path(k, years)
-        return [self.run(at(t) | {self.flow.stock: x}, y) for t, (x, y) in enumerate(path)]
+        return at, number
+
+    def _drifts(self) -> dict | None:
+        """The stocks of a model in which nothing jumps, and the lines behind their changes."""
+        stocks = {i: by for i, (how, by) in self.moves.items() if how == "flow"}
+        if not stocks:
+            return None
+        behind, todo = set(), set(stocks.values())
+        by_name = {i: n for n, step in enumerate(self.steps) for i in step.get("names", [step.get("set")])}
+        while todo:
+            n = by_name.get(todo.pop())
+            if n is None or n in behind:
+                continue
+            behind.add(n)
+            step = self.steps[n]
+            if "names" in step:
+                raise eq.EquationError(f"The library follows the change of {next(iter(stocks))} only when each letter behind it has its own line. Write {step['names'][0]} = … for the letters that need each other.")
+            todo |= eq.names_in(step["to"])
+        return {"stocks": stocks, "steps": sorted(behind)}
+
+    def _stocks(self, numbers: dict[str, float], years: int) -> list[dict[str, float]]:
+        """The same when nothing jumps: each stock goes on from where it is, also when the plan changes a number."""
+        (at, _), stocks = self._planned(numbers), self.drift["stocks"]
+        steps, names, changes = [self.steps[n] for n in self.drift["steps"]], list(stocks), list(stocks.values())
+        x, found = [numbers[i] for i in names], []
+        for t in range(years + 1):
+            here = at(t)
+            found.append(self.run(here | dict(zip(names, x, strict=True))))
+
+            def rates(x: list[float], here: dict[str, float] = here) -> list[float]:
+                v = here | dict(zip(names, x, strict=True))
+                for step in steps:
+                    v[step["set"]] = value(step["to"], v)
+                return [v[i] for i in changes]
+
+            if t < years:
+                x = onward(rates, x)
+        return found
 
     def data(self) -> dict:
-        return {"steps": self.steps, "moves": self.moves, "plan": self.plan} | ({"flow": self.flow.data()} if self.flow else {})
+        return {"steps": self.steps, "moves": self.moves, "plan": self.plan} | ({"flow": self.flow.data()} if self.flow else {}) | ({"drift": self.drift} if self.drift else {})
 
 
 def _div(a: float, b: float) -> float:
