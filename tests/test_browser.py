@@ -44,3 +44,26 @@ def test_a_slider_moves_the_graph(page, tmp_path, name):
     page.wait_for_timeout(300)
     assert page.inner_text("body") != before
     assert not problems
+
+
+OTHERS = ["solow", "small_open_economy", "human_capital", "ak", "learning_by_doing", "poverty_trap", "expanding_varieties", "quality_ladder", "semi_endogenous_growth", "growth_accounting", "development_accounting"]
+
+
+@pytest.mark.parametrize("name", OTHERS)
+def test_every_graph_of_the_other_models_works_in_a_browser(page, tmp_path, name):
+    problems = []
+    page.on("pageerror", lambda e: problems.append(str(e)))
+    model = getattr(pm, name)()
+    for graph in model.graphs:
+        file = tmp_path / "graph.html"
+        pm.save(model.plot(graph), str(file))
+        page.goto(file.as_uri())
+        page.wait_for_selector(".main-svg", timeout=20_000)
+        before = page.inner_text("body")
+        slider = page.locator("input[type=range]:visible").first
+        slider.focus()
+        for _ in range(3):
+            slider.press("ArrowRight")
+        page.wait_for_timeout(200)
+        assert page.inner_text("body") != before, graph
+        assert not problems, graph
