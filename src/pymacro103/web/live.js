@@ -346,7 +346,7 @@
   // The recipes ------------------------------------------------------------------------------
   const TWO = {
     "+": (a, b) => a + b, "-": (a, b) => a - b, "*": (a, b) => a * b, "/": (a, b) => (b === 0 ? NaN : a / b),
-    side: (a, b) => (a >= b ? 1 : -1), same: (a, b) => (show(a) === show(b) ? 1 : 0), most: Math.max, least: Math.min, above: (a, b) => (a > b * (1 + 1e-9) ? 1 : 0),
+    side: (a, b) => (a >= b ? 1 : -1), same: (a, b) => (show(a) === show(b) ? 1 : 0), most: Math.max, least: Math.min, above: (a, b) => (a > b * (1 + 1e-9) ? 1 : 0), power: (a, b) => (a > 0 ? a ** b : NaN),
   };
   const ONE = {
     max: (a) => Math.max(...a.filter(Number.isFinite)), min: (a) => Math.min(...a.filter(Number.isFinite)),

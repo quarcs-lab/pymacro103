@@ -25,11 +25,17 @@ Begin with .plot(), the graph with sliders. .table() shows the exact numbers.
 from pymacro103 import learn
 from pymacro103._look import save
 from pymacro103._table import data, table
+from pymacro103.models.accounts import development_accounting, growth_accounting
+from pymacro103.models.augmented import augmented_solow
+from pymacro103.models.growthfacts import convergence, current_account, income_since_1820, long_run_growth, research_spending, world_population
 from pymacro103.models.ramsey import ramsey
 from pymacro103.models.ramseydata import consumption_growth_and_interest_rate
 
 __version__ = "0.1.0"
-__all__ = ["consumption_growth_and_interest_rate", "data", "learn", "ramsey", "save", "table"]
+__all__ = [
+    "augmented_solow", "consumption_growth_and_interest_rate", "convergence", "current_account", "data", "development_accounting", "growth_accounting", "income_since_1820", "learn", "long_run_growth",
+    "ramsey", "research_spending", "save", "table", "world_population",
+]  # fmt: skip
 
 
 def __getattr__(word: str):

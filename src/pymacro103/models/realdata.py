@@ -23,17 +23,17 @@ class World(Model):
         "ν": "sensitivity of inflation to short-run output", "slope": "rise of unemployment for each percent of lost output",
         "r_bar": "real interest rate in the long run (percent)", "π_bar": "inflation target (percent)", "m": "response to inflation", "x": "response to short-run output",
     }  # fmt: skip
-    arguments = {"α": "alpha", "ν": "nu", "π_bar": "pi_bar"}
+    arguments = {"α": "capital_share", "ν": "nu", "π_bar": "pi_bar"}
     shown = {"g_Y": bar("g", "Y"), "ν": bar("ν"), "slope": (r"\text{slope}", "slope"), "r_bar": bar("r"), "π_bar": bar("π"), "m": bar("m"), "x": bar("x")}
     reach = {"d": (0.02, 0.2), "α": (0.2, 0.5), "g_Y": (0.0, 10.0), "ν": (0.0, 1.0), "slope": (0.0, 1.0), "r_bar": (-1.0, 5.0), "π_bar": (0.0, 6.0), "m": (0.0, 2.0), "x": (0.0, 2.0)}
     parts = ("d", "α")
     positive = ("d", "α")
 
 
-def cloud(me: str, countries: list[str], numbers: dict[str, float], year: int | None) -> tuple[Drawing, dict]:
+def cloud(me: str, countries: list[str], numbers: dict[str, float], year: int | None, kind: type[World] = World) -> tuple[Drawing, dict]:
     here = {i: float(n) for n, i in enumerate(countries)}
     rows = [f"{i} = {v}" for i, v in ({"me": here[me]} | numbers).items()]
-    model = World("\n".join([*rows, "zero = 0 × me"]), me)
+    model = kind("\n".join([*rows, "zero = 0 × me"]), me)
     places = {
         "label": "Find a country",
         "stays": True,  # the other sliders do not change the country

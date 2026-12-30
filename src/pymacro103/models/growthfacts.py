@@ -398,10 +398,11 @@ def _absolute_graph(wide: pd.DataFrame, rows: list, me: str, said: str, start: i
     return d.finish(f"Do poor countries grow faster? {len(names)} {'countries' if said in ('countries', 'your countries') else said}", d.story([], [], "Press Play for later first years. When does the line begin to fall?" if clock else "", [], first), [], [], "absolute convergence: growth = a + b ln(first income), with b below zero", places=places, clock=clock, height=500)
 
 
-def _conditional_graph(wide: pd.DataFrame, causes: pd.DataFrame, fit: Fit, me: str, said: str, start: int, end: int) -> Graph:
+def _conditional_graph(wide: pd.DataFrame, causes: pd.DataFrame, fit: Fit, me: str, said: str, start: int, end: int, school: str = "human capital", source: str = "") -> Graph:
     """The part of growth and the part of the first income that the other causes do not explain."""
     names, years = list(wide), end - start
     others = _controls(causes)
+    source = source or f"Similar countries have the same average investment rate and population growth from {start} to {end}, and the same human capital in {start}."
     income, growth = np.log(wide.loc[start]), 100 * np.log(wide.loc[end] / wide.loc[start]) / years
     x, y = least_squares(income, **others).miss / math.log(2), least_squares(growth, **others).miss
     d, places = cloud(me, names, {}, None)
@@ -423,9 +424,9 @@ def _conditional_graph(wide: pd.DataFrame, causes: pd.DataFrame, fit: Fit, me: s
     plain = _speed(wide, start, end, None)[1]
     need = critical(fit.free)
     absolute = f"Without these causes, the slope of the same countries is {show(round(100 * plain['income'], 2)).replace('-', '−')} and not {show(round(100 * fit['income'], 2)).replace('-', '−')}."
-    first = words("In ", str(start), ", ", THE_NAME, " had ", ratio, " times the income of countries with the same investment, population growth, and human capital. Its growth was then ", tenth(calc("size", mine[1])), " points a year ", if_positive(mine[1], "higher", "lower"), " than theirs. ",
+    first = words("In ", str(start), ", ", THE_NAME, " had ", ratio, f" times the income of countries with the same investment, population growth, and {school}. Its growth was then ", tenth(calc("size", mine[1])), " points a year ", if_positive(mine[1], "higher", "lower"), " than theirs. ",
                   _verdict(round(fit["income"], 5), round(fit.t("income"), 3), round(need, 3), round(speed, 3), " with the other causes held constant"), " ", absolute)  # fmt: skip
-    d.source = f"Similar countries have the same average investment rate and population growth from {start} to {end}, and the same human capital in {start}. Both axes show what is left of a variable after a regression on these three. {OIL} The three causes can also depend on growth, so this is a description, and no proof of a cause. Data: {_data.PENN}"
+    d.source = f"{source} Both axes show what is left of a variable after a regression on these three. {OIL} The three causes can also depend on growth, so this is a description, and no proof of a cause. Data: {_data.PENN}"
     return d.finish(f"Conditional convergence: {len(names)} {'countries' if said in ('countries', 'your countries') else said}", d.story([], [], "Which countries grew much faster than similar ones? What did they have that this regression leaves out?", [], first), [], [], "growth = a + b ln(first income) + causes of the steady state, with b below zero", places=places, height=480)
 
 
