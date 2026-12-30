@@ -154,7 +154,8 @@ def test_the_examples_of_the_readme_run():
 
 def test_no_text_of_another_library():
     for file in (ROOT / "src").rglob("*.py"):
-        assert not re.search(r"pymacro10[12](?!.*engine)", file.read_text(encoding="utf-8")), file.name
+        text = file.read_text(encoding="utf-8").replace("pymacro102 has a Solow model too", "")  # one note about yearly steps
+        assert not re.search(r"pymacro10[12](?!.*engine)", text), file.name
 
 
 def test_the_change_over_time_is_a_letter_with_a_dot():

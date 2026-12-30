@@ -2,14 +2,14 @@
 
 The notebooks do not follow the newest version, so that a graph shows the same numbers next year. To move them to another
 version: commit and push the library, write the full name of that commit here, and run
-tools/build_notebook.py and tools/build_reference_notebooks.py.
+tools/build_notebook.py.
 """
 
 import subprocess
 from pathlib import Path
 
-VERSION = "0.1.0"
-COMMIT = "0246ca6ed166f8440978b86231d0f6b949a0890a"  # the full name of the commit with this version: it cannot change, but a tag can
+VERSION = "0.2.0"
+COMMIT = "1e0064b781532c7b8863bf6ae8dde8b5e46d2f73"  # the full name of the commit with this version: it cannot change, but a tag can
 
 HOME = "git+https://github.com/quarcs-lab/pymacro103@"
 SOURCE = HOME + COMMIT
