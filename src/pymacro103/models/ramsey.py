@@ -688,9 +688,8 @@ def ramsey(
 
     The graphs are "phase diagram", "other paths", "over time", "prices", "euler equation", and "golden rule". With a country, there is also "data".
     """
-    if labor_share is not None:
-        if not isinstance(capital_share, Usual):
-            raise ValueError("Write capital_share or labor_share, and not both. Together they are 1.")
+    if labor_share is not None and not isinstance(capital_share, Usual):
+        raise ValueError("Write capital_share or labor_share, and not both. Together they are 1.")
     if country is not None or data is not None or start is not None or end is not None:
         refuse(country, data, capital_share=capital_share, labor_share=labor_share, population_growth=population_growth, productivity=productivity, k0=k0)
         real = Real(country, start, end, data)

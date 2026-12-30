@@ -1,6 +1,6 @@
 """One kind of model for the whole library: numbers, equations, and the commands that every model shares.
 
-`pm.learn.solow` makes it from the lines of a student, and `pm.solow` writes the same lines alone. So both
+`pm.learn.ramsey` makes it from the lines of a student, and `pm.ramsey` writes the same lines alone. So both
 groups of functions have the same commands, the same numbers, and the same graphs.
 """
 
@@ -64,7 +64,7 @@ class Result:
         except TypeError:
             takes = inspect.signature(self._draw).parameters
             told = "Here, .plot() takes one letter of the table, such as .plot(\"y\")." if takes else "Here, .plot() takes nothing in its parentheses."  # fmt: skip
-            raise ValueError(told + " Steps, sliders, and names of graphs belong to a model, such as pm.solow().change(s=0.6).plot(steps=True).") from None  # fmt: skip
+            raise ValueError(told + " Steps, sliders, and names of graphs belong to a model, such as pm.ramsey().change(discount_rate=0.03).plot(steps=True).") from None  # fmt: skip
         return self._draw(*args, **options)
 
     def __getattr__(self, word: str):
@@ -759,7 +759,7 @@ class Model:
                 raise ValueError(
                     f"Here, only these graphs name a country: {', '.join(own)}."
                     if own
-                    else 'Only a graph with real data names a country, such as pm.solow().plot("convergence", country="Bolivia").'
+                    else 'Only a graph with real data names a country, such as pm.ramsey(country="Bolivia").plot("data").'
                 )
             made = getattr(self, self.graphs[graph])(country)
         else:
@@ -817,7 +817,7 @@ class Model:
     def sources(self) -> Table:
         """Where each number comes from: the data with their years, the value of the book, or your own number.
 
-        pm.solow(country="Bolivia").sources()
+        pm.ramsey(country="Bolivia").sources()
         """
         from pymacro103._facts import table_of_sources
 
@@ -1205,7 +1205,7 @@ class Model:
             raise ValueError("This is your own model, so the library has nothing to compare it with.")
         if self._fast is not None:
             return self._fast(self._values)
-        rows = [i.partition("=")[0].strip() for i in self.rows]  # a model such as pm.solow(), with another equation
+        rows = [i.partition("=")[0].strip() for i in self.rows]  # a model such as pm.ramsey(), with another equation
         rows = {eq.greek(i) for i in rows}
         numbers = [f"{i} = {typed(v)}" for i, v in self._numbers.items() if i not in rows]
         return type(self)("\n".join([*numbers, *self.rows]), self.place)
@@ -1407,28 +1407,7 @@ def _verdict(d: Drawing, y: str, guess: float | str, year: int | None, when_: st
 
 # Some relations have an exact form and an approximation for low rates. The first form is the exact one.
 FORMS: dict[tuple[str, str], tuple[str, ...]] = {
-    ("Growth", "t_double"): ("ln(2) / ln(1 + g)", "70 / (100 g)", "0.7 / g", "ln(2) / g"),
-    ("Romer", "g_y"): ("(1 + g_A)^γ - 1", "γ g_A"),
-    ("Romer", "g_y*"): ("(1 + n)^γ - 1", "γ n"),
-    ("SolowRomer", "g_y"): ("(1 + g_A)^γ × ((1 + ΔK / K) / (1 + n))^(1/3) - 1", "γ g_A + 1/3 × (ΔK / K - n)"),
-    ("SolowRomer", "g_y*"): ("(1 + n)^(3/2 × γ) - 1", "3/2 × γ n"),
-    ("SolowRomer", "g_Y*"): ("(1 + n)^(1 + 3/2 × γ) - 1", "(1 + 3/2 × γ) n"),
-    ("Fisher", "R_e"): ("100 ((1 + i / 100) / (1 + π_e / 100) - 1)", "i - π_e"),
-    ("Fisher", "R_net"): ("100 ((1 + (1 - τ) i / 100) / (1 + π / 100) - 1)", "(1 - τ) i - π"),
-    ("Fisher", "R"): ("100 ((1 + i / 100) / (1 + π / 100) - 1)", "i - π"),
-    ("QuantityTheory", "π*"): ("100 ((1 + g_M / 100) (1 + g_V / 100) / (1 + g_Y / 100) - 1)", "g_M + g_V - g_Y"),
-    ("Seigniorage", "π"): ("100 ((1 + g_M / 100) / (1 + g_Y / 100) - 1)", "g_M - g_Y"),
-    ("GovernmentDebt", "Δb"): ("(i - g) / (1 + g) × b + d", "(i - g) b + d"),
-    ("GovernmentDebt", "b*"): ("(1 + g) d / (g - i)", "d / (g - i)"),
-    ("GovernmentDebt", "stabilizing"): ("(i - g) / (1 + g) × b", "(i - g) b"),
-    ("ForeignDebt", "Δf"): ("(r - g) / (1 + g) × f + nx", "(r - g) f + nx"),
-    ("ForeignDebt", "f*"): ("(1 + g) nx / (g - r)", "nx / (g - r)"),
-    ("ForeignDebt", "stabilizing"): ("(g - r) / (1 + g) × f", "(g - r) f"),
-    ("ExchangeRate", "E"): ("E_bar ((1 + i) / (1 + i_w))^n", "E_bar (1 + n (i - i_w))"),
-    ("ExchangeRate", "g_E"): ("(1 + π_w) / (1 + π) - 1", "π_w - π"),
-    ("CurrencyPeg", "i"): ("(1 + i_w) / (1 - fall) - 1", "i_w + fall"),
-    ("Convergence", "half_life"): ("ln(2) / β", "70 / (100 β)", "0.7 / β", "0.69 / β"),
-    ("AugmentedSolow", "half_life"): ("ln(2) / λ", "70 / (100 λ)", "0.7 / λ", "0.69 / λ"),
+    ("Ramsey", "half_life"): ("−ln(2) / λ_1", "0.7 / (−λ_1)", "0.69 / (−λ_1)"),
 }
 
 

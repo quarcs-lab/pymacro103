@@ -142,7 +142,6 @@ def phase_steps(model, d, still_k, path, high: object, height: list) -> None:
     s.round([], whole=True)
     old_c = d.start("c", at={"k": k1})  # consumption of before, at the capital of year 0
     jumps = differ(c1, old_c, 1e-6)
-    up = calc("-", c1, old_c)
     until = d.now("lasts") if ends else d.now("begins") if comes else 0
     if ends:
         reason = words("Everybody knows that the change ends in year ", until, ". So consumption does not go to the saddle path of the new lines, which would be ", d.now("c"), ". It goes to ", c1, ". From there, the economy meets the old saddle path exactly in year ", until, ".")

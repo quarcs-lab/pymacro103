@@ -1,0 +1,37 @@
+# The same checks run on our own computer before every push (README, "How the library is checked").
+# Here they start only by hand: Actions, Tests, Run workflow.
+name: Tests
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0  # a test reads the version of the commit that the notebooks load
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - run: uv sync
+      - run: uv run ruff check
+      - run: uv run pytest
+      - run: uv build
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+      - run: uv sync --group browser
+      - run: uv run playwright install --with-deps chromium
+      - run: uv run pytest tests/test_browser.py

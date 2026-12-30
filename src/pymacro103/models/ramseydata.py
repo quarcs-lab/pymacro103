@@ -7,9 +7,11 @@ import pandas as pd
 
 from pymacro103 import _data
 from pymacro103._draw import Drawing
+from pymacro103._facts import Real
 from pymacro103._live import THE_NAME, Graph, calc, if_positive, level, words
 from pymacro103._look import ALONG, BLUE, GRAY, INK, axis
 from pymacro103._model import Model
+from pymacro103._say import several
 from pymacro103._words import clean, the
 
 DEPRECIATION = 0.05  # the capital of the data is estimated with this rate
@@ -18,14 +20,15 @@ COLUMNS = ("gdp_per_person", "capital_per_person", "labor_share", "population")
 
 def facts_of(real: Real, depreciation: float | None, discount: float) -> tuple[dict, object, dict[str, str]]:
     """The numbers of the model that the data set, a note on them, and the story of the others."""
-    real.need(*COLUMNS)
-    labor, people = real.mean("labor_share", 0.01), real.growth("population", 0.01)
+    real.need(*(c for c in COLUMNS if c != "labor_share"))
+    measured = real.has("labor_share") and real.all.get("labor_share", pd.Series(dtype=float)).notna().any()
+    labor, people = real.mean("labor_share", 0.01) if measured else None, real.growth("population", 0.01)
     levels = real.values("gdp_per_person", "capital_per_person", least=2)
     first = int(levels.index[0])
     y, k = float(levels.gdp_per_person.iloc[0]) / 1000, float(levels.capital_per_person.iloc[0]) / 1000
-    share = real.fact(1 - labor, f"1 minus {labor.what}", labor.years, "labor_share")
+    share = real.fact(1 - labor, f"1 minus {labor.what}", labor.years, "labor_share") if measured else 1 / 3
     capital = real.fact(k, f"the capital per person of {first}, in thousands of US dollars of 2021", [first], "capital_per_person")
-    technology = real.fact(y / k ** float(share), f"the productivity of {first}: with it, the model produces the GDP per person of {first}", [first], "gdp_per_person", "capital_per_person", "labor_share")
+    technology = real.fact(y / k ** float(share), f"the productivity of {first}: with it, the model produces the GDP per person of {first}", [first], "gdp_per_person", "capital_per_person", *(["labor_share"] if measured else []))
     if not people < discount:
         raise ValueError(
             f"The population of {the(real.country)} grew by {100 * people:.3g} percent a year in these years, and the discount rate of {100 * discount:.3g} percent has to be higher. "
@@ -36,6 +39,8 @@ def facts_of(real: Real, depreciation: float | None, discount: float) -> tuple[d
     if abs(float(wear) - DEPRECIATION) > 1e-12:
         note.pop("δ")
     derived = {} if depreciation is not None else {"δ": "the rate with which the capital of the data is estimated"}
+    if not measured:
+        derived["capital_share"] = "the usual value, because the data have no labor share of this country"
     return {"capital_share": share, "n": people, "A": technology, "k": capital, "δ": wear}, note, derived
 
 
@@ -174,10 +179,10 @@ def consumption_growth_and_interest_rate(start: int | None = None, end: int | No
     what = "year" if average == 1 else f"period of {average} years"
     r2 = float(np.corrcoef(x, y)[0, 1]) ** 2
     first = words(
-        "With σ = ", d.now("σ"), ", the Euler equation says: when the interest rate is 1 point higher, consumption grows by ", d.now("σ"), " points more. In the data, it grows ",
-        f"by {abs(slope):.2f} points {'more' if slope >= 0 else 'less'}, and the interest rate explains {100 * r2:.0f} percent of the differences between the {what}s. ",
-        "The points lie ", calc("/", calc("round", calc("*", far, 10)), 10), " points away from the line of the model in a usual case. ",
-        if_positive(d.now("ρ"), "", "The discount rate of this line is below zero, which is a known puzzle."),
+        "With σ = ", d.now("σ"), ", the Euler equation says: when the interest rate is 1 point higher, consumption grows faster by ", several(d.now("σ"), "point"), ". In the data, it grows ",
+        f"by {abs(slope):.2f} points {'more' if slope >= 0 else 'less'}, and the interest rate explains {100 * r2:.0f} percent of the differences between the points. ",
+        "The points lie ", calc("/", calc("round", calc("*", far, 10)), 10), " points away from the line of the model in a usual case.",
+        if_positive(d.now("ρ"), "", " The discount rate of this line is below zero, which is a known puzzle."),
     )  # fmt: skip
     d.legend = [{"mark": "line", "text": "the Euler equation", "color": ALONG, "show": True}, {"mark": "dots", "text": "least squares, a description of the data", "color": INK, "show": True}]
     d.source = (

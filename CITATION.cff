@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use pymacro103, please cite it as below."
+title: "pymacro103: models of advanced macroeconomics"
+type: software
+version: 0.1.0
+date-released: 2026-12-31
+license: MIT
+repository-code: "https://github.com/quarcs-lab/pymacro103"
+authors:
+  - family-names: Mendez
+    given-names: Carlos
