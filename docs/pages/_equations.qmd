@@ -1,0 +1,48 @@
+---
+title: "How to write an equation"
+subtitle: "You type normal mathematics, and the library reads it."
+---
+
+## The rules
+
+- A space means "times": `A k` is A times k
+- `^` means "to the power of": `k^(1 - α)`
+- Words after `#` say what a letter means, and the graphs use them
+- Several numbers can stand in one line: `ρ = 0.04, n = 0.01`
+- Greek letters have names: `alpha`, `rho`, `sigma`, `delta`, and `lambda` give α, ρ, σ, δ, and λ
+- `k*` is the steady state of k. Write `(k*)` when another letter follows
+
+## Stocks and jumps
+
+In continuous time, an equation says how a letter changes.
+
+- `dk/dt = y - n k - c` is the change of k. You can also type `k̇`
+- `k0 = 8` is the start of a **stock**. A stock cannot jump
+- `dc/dt = σ c (r - ρ)` is the change of c. A letter without a start can **jump**
+- `c = ?` asks for the jump that leads to the steady state. In `pm.learn.ramsey` you can leave it out
+- `k* = ?` asks for the steady state, when you do not want to type its formula
+
+## Your own model
+
+`pm.learn.model` takes any letters. This is an investment model with one stock, the machines K, and one jump, the value of a machine q. **Predict:** with few machines, is a machine worth more or less than its price of 1?
+
+```{run}
+mine = pm.learn.model("""
+    r = 0.05                          # interest rate
+    b = 2                             # cost of changing the number of machines
+    z = 0.1                           # productivity
+    K0 = 3                            # machines in year 0
+    dK/dt = K (q - 1) / b             # firms invest when q is above 1
+    dq/dt = r q - z K^(-1/2)          # the value of a machine
+    q = ?
+    K* = ?
+    q* = ?
+""")
+mine
+```
+
+```{run}
+mine.plot(x="K", y="q")
+```
+
+The model needs one stock and one jump. Larger models come in later versions.

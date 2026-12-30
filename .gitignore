@@ -24,3 +24,6 @@ docs/changelog.qmd
 docs/llms.txt
 docs/llms-full.txt
 docs/.gitignore
+/docs/index.qmd
+/docs/equations.qmd
+/docs/data.qmd

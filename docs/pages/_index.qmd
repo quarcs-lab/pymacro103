@@ -1,0 +1,76 @@
+---
+pagetitle: "pymacro103: models of advanced macroeconomics that you can move"
+description-meta: "Models of advanced macroeconomics, in Python. Every graph has a slider for each parameter. The companion library of the book Advanced Macroeconomics: An Interactive Python Approach."
+title-block-style: none
+toc: false
+body-classes: pm-home
+page-layout: full
+---
+
+::: {.pm-hero}
+[![](images/hero.svg){fig-alt="The phase diagram of the Ramsey model on a dark ground. Two lines cross in the steady state. Many thin paths bend away from it, and only one bright path, the saddle path, leads to it."}](#try-it-now){.pm-hero__link}
+
+::: {.pm-hero__words}
+# ![](images/logo-navbar.svg) [pymacro103]{.pm-hero__name} {.unlisted .unnumbered}
+
+Type a model, move it, and see where the economy goes.
+
+Advanced macroeconomics for students of development and public policy.
+:::
+:::
+
+::: {.hero-cta}
+[Start with the Ramsey model](chapters/ch03-the-ramsey-model.qmd){.pm-btn .pm-btn--primary}
+[All graphs of the model](models/ramsey.qmd){.pm-btn .pm-btn--app}
+[How to write an equation](equations.qmd){.pm-btn .pm-btn--app}
+[Open in Colab](https://colab.research.google.com/github/quarcs-lab/pymacro103/blob/main/notebooks/ch03-the-ramsey-model.ipynb){.pm-btn .pm-btn--colab data-pm-notebook="ch03-the-ramsey-model" target="_blank" rel="noopener"}
+:::
+
+**pymacro103** holds the models of advanced macroeconomics. It is the companion library of the book Advanced Macroeconomics: An Interactive Python Approach (Macro 103), by Carlos Mendez. This first version has one model, the Ramsey model of Chapter 3.
+
+## Try it now
+
+Every path in this economy obeys the same two equations, and only one of them leads to the steady state. **Predict:** when people become more patient, does consumption rise or fall in the first year? Then move **ρ** to the left, and press **Step by step**.
+
+```{show}
+pm.ramsey().plot()
+```
+
+## Two ways to work
+
+Each model comes in two forms. Both give the same numbers and the same graphs.
+
+### Learn: type the equations
+
+```{run}
+islandia = pm.learn.ramsey("""
+    α = 2/3, ρ = 0.04, n = 0.01, σ = 1, A = 1, k0 = 8
+    y = A k^(1 - α)            # output per person
+    r = (1 - α) A k^(-α)       # interest rate
+    dk/dt = y - n k - c        # capital per person
+    dc/dt = σ c (r - ρ)        # the Euler equation
+""")
+islandia.equations()
+```
+
+### Simulate: one line
+
+```{run}
+pm.ramsey(k0=8).plot("over time")
+```
+
+## Put your country into the model
+
+True data set the capital share, population growth, productivity, and the first capital of more than 180 countries. **Predict:** how much of the growth of Bolivia comes from more capital?
+
+```{run}
+pm.ramsey(country="Bolivia").plot("data")
+```
+
+## More
+
+- [The lesson of Chapter 3](chapters/ch03-the-ramsey-model.qmd): questions, predictions, and answers
+- [Consumption growth and the interest rate](models/consumption_growth_and_interest_rate.qmd): the Euler equation in the data
+- [How to write an equation](equations.qmd): stocks, jumps, and steady states
+- [The data](data.qmd): countries, variables, sources, and your own table
+- The sister libraries: [pymacro101](https://quarcs-lab.github.io/pymacro101/) for a first course, and [pymacro102](https://quarcs-lab.github.io/pymacro102/) for intermediate macroeconomics

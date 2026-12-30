@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="pymacro103">
+<title>pymacro103</title>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M11 8 V53 H56" stroke="#64809f" stroke-width="3.4"/>
+<path d="M12 52 C14 34 24 27 55 24" stroke="#38bdf8" stroke-width="5"/>
+<path d="M34 48 V10" stroke="#ffffff" stroke-width="3.6"/>
+<path d="M14 47 C22 38 28 33 34 28 S48 17 54 13" stroke="#c084fc" stroke-width="3.6"/>
+</g>
+<circle cx="34" cy="28" r="6.4" fill="#f5b453" stroke="#0a1628" stroke-width="2.6"/>
+</svg>

@@ -1,0 +1,70 @@
+# The website of pymacro103. First run `uv run python tools/build_site.py`, and then `quarto render docs`.
+project:
+  type: website
+  output-dir: _site
+  render:
+    - "*.qmd"
+    - "chapters/*.qmd"
+    - "models/*.qmd"
+    - "!pages/"
+  resources:
+    - robots.txt
+    - graphs/
+
+website:
+  title: "pymacro103"
+  description: "Models of advanced macroeconomics, in Python. The companion library of the book Advanced Macroeconomics: An Interactive Python Approach."
+  site-url: https://quarcs-lab.github.io/pymacro103/
+  favicon: images/favicon.svg
+  repo-url: https://github.com/quarcs-lab/pymacro103
+  repo-actions: [issue]
+  open-graph: true
+  search: true
+  navbar:
+    logo: images/logo-navbar.svg
+    logo-alt: "pymacro103"
+    left:
+      - text: "Chapter 3"
+        file: chapters/ch03-the-ramsey-model.qmd
+      - text: "Models"
+        menu:
+          - text: "The Ramsey model"
+            file: models/ramsey.qmd
+          - text: "Consumption growth and the interest rate"
+            file: models/consumption_growth_and_interest_rate.qmd
+      - text: "Equations"
+        file: equations.qmd
+      - text: "Data"
+        file: data.qmd
+    right:
+      - icon: github
+        href: https://github.com/quarcs-lab/pymacro103
+        aria-label: "GitHub repository"
+  page-footer:
+    left: "© 2026 Carlos Mendez. The code has the [MIT license](https://github.com/quarcs-lab/pymacro103/blob/main/LICENSE). The data keep [their own licenses](/data.qmd)."
+    right: "[QuaRCS Lab](https://quarcs-lab.org)"
+
+execute:
+  enabled: false
+
+format:
+  html:
+    # The site opens in the first theme of this list
+    theme:
+      dark: [darkly, pm-common.scss, theme-dark.scss]
+      light: [cosmo, pm-common.scss, theme-light.scss]
+    toc: true
+    toc-depth: 3
+    code-copy: false
+    code-overflow: scroll
+    code-link: false
+    link-external-newwindow: true
+    html-table-processing: none
+    include-after-body:
+      - code-boxes.html
+    include-in-header:
+      text: |
+        <meta name="theme-color" content="#0a1628">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
