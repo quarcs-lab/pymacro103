@@ -420,7 +420,9 @@
           return xs.map((x) => clean(value(r.of, this.lookup(r, { [r.x]: x }))));
         }
         case "years": {
-          const all = this.engineOf(r).path(this.numbers(r), Math.round(this.resolve(r.n)));
+          const numbers = this.numbers(r);
+          for (const [i, x] of Object.entries(r.at || {})) numbers[i] = this.resolve(x);   // another start for this line alone
+          const all = this.engineOf(r).path(numbers, Math.round(this.resolve(r.n)));
           return all.slice(r.first || 0).map((v) => clean(value(r.of, v)));
         }
         case "trail": {                           // where the economy goes from any first point

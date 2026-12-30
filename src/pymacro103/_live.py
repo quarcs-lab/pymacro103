@@ -437,7 +437,8 @@ class Scene:
         return [clean(value(r["of"], self._lookup(r, {r["x"]: float(x)}))) for x in xs]
 
     def _years(self, r):
-        every = self._engine(r).path(self._numbers(r), round(self.resolve(r["n"])))
+        first = {i: self.resolve(x) for i, x in r.get("at", {}).items()}  # another start, or another number, for this line alone
+        every = self._engine(r).path(self._numbers(r) | first, round(self.resolve(r["n"])))
         return [clean(value(r["of"], v)) for v in every[r.get("first", 0) :]]
 
     def _trail(self, r):

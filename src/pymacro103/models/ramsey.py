@@ -17,11 +17,13 @@ from pymacro103._draw import Drawing
 from pymacro103._facts import Real, Usual, refuse, same_story
 from pymacro103._live import CLOCK, THE_NAME, Graph, calc, if_positive, level, when, words
 from pymacro103._look import ALONG, BLUE, GAP, GRAY, GUESS, INK, QUIET, axis
-from pymacro103._model import Code, Model, Result
+from pymacro103._model import Code, Model
 from pymacro103._say import goes
 from pymacro103._steps import both, differ, instead, size
-from pymacro103._words import typed
-from pymacro103.models._make import Book, own_letters
+from pymacro103._words import clean, typed
+from pymacro103.models._make import own_letters
+from pymacro103.models._paths import in_other_words, per_person_graph
+from pymacro103.models._timed import Timed
 from pymacro103.models.ramseydata import data_path_graph, facts_of
 from pymacro103.models.ramseysteps import REASONS, half_way, paths_steps, phase_steps
 
@@ -30,12 +32,23 @@ RULE = (
     "The discount rate has to be higher than population growth, ρ > n. If not, the utility of all future people together has no end, "
     "and no plan is the best one."
 )
+GROWING = (
+    "The discount rate has to be high enough: ρ + g/σ > n + g. If not, incomes grow faster than people discount them, the utility of all future people together has no end, "
+    "and no plan is the best one."
+)
+EFFECTIVE = "per effective worker"  # with growing productivity, only this measure of capital has a steady state
 
 
 def rows_for(letters: set[str]) -> list[str]:
-    """The equations. Without a depreciation rate they are the ones of the book, which leaves depreciation out."""
-    wear = "δ" in letters
-    n = "(n + δ)" if wear else "n"
+    """The equations. Without a depreciation rate and without productivity growth they are the ones of the book, which leaves both out.
+
+    With productivity growth g, the technology makes each worker more productive, and k, y, and c are measured per effective worker.
+    """
+    wear, grow = "δ" in letters, "g" in letters
+    used = [i for i in ("n", "g", "δ") if i in letters]
+    n = f"({' + '.join(used)})" if len(used) > 1 else "n"
+    pay = f"(ρ{' + g / σ' if grow else ''}{' + δ' if wear else ''})" if wear or grow else "ρ"
+    trace = "ρ + g / σ − n − g" if grow else "ρ − n"
     return [
         *([SHARE] if "capital_share" in letters else []),
         "y = A k^(1 − α)",
@@ -45,34 +58,32 @@ def rows_for(letters: set[str]) -> list[str]:
         "s = 1 − c / y",
         "g_c = σ (r − ρ)",
         f"dk/dt = y − {n} k − c",
-        "dc/dt = σ c (r − ρ)",
-        f"k* = ((1 − α) A / {'(ρ + δ)' if wear else 'ρ'})^(1/α)",
+        "dc/dt = c (σ (r − ρ) − g)" if grow else "dc/dt = σ c (r − ρ)",
+        *(["r* = ρ + g / σ"] if grow else []),
+        f"k* = ((1 − α) A / {pay})^(1/α)",
         "y* = A (k*)^(1 − α)",
         f"c* = (y*) − {n} (k*)",
         "s* = 1 − (c*) / (y*)",
         f"k_G = ((1 − α) A / {n})^(1/α)",
         f"c_G = A k_G^(1 − α) − {n} k_G",
         "det = −σ (c*) (1 − α) α A (k*)^(−α − 1)",
-        "λ_1 = (ρ − n − √((ρ − n)^2 − 4 det)) / 2",
-        "λ_2 = (ρ − n + √((ρ − n)^2 − 4 det)) / 2",
+        f"λ_1 = ({trace} − √(({trace})^2 − 4 det)) / 2",
+        f"λ_2 = ({trace} + √(({trace})^2 − 4 det)) / 2",
         "half_life = −ln(2) / λ_1",
     ]
 
 
-SWITCH = ("lasts", "begins")  # the number of years until a change ends, or until an announced one begins
-
-
-class Ramsey(Book):
+class Ramsey(Timed):
     """Capital that households build with their saving, and consumption that jumps to the saddle path."""
 
     function = called = "ramsey"
-    keywords = ("capital_share", "α", "ρ", "n", "σ", "A", "δ", "k")
-    arguments = {"α": "labor_share", "ρ": "discount_rate", "n": "population_growth", "σ": "intertemporal_elasticity", "A": "productivity", "δ": "depreciation_rate", "k": "k0"}
+    keywords = ("capital_share", "α", "ρ", "n", "g", "σ", "A", "δ", "k")
+    arguments = {"α": "labor_share", "ρ": "discount_rate", "n": "population_growth", "σ": "intertemporal_elasticity", "A": "productivity", "δ": "depreciation_rate", "g": "productivity_growth", "k": "k0"}
     symbols = {"capital_share": "capital share", "k": "k₀", "lasts": "T", "begins": "T", "guess": "c(0)"}
     also = {"k0": "k", "k_0": "k", "initial_capital": "k"}
     example = "dc/dt = σ c (r − ρ)"
     positive = ("ρ", "σ", "A", "k", "α", "capital_share")
-    parts = ("ρ", "n", "δ")
+    parts = ("ρ", "n", "δ", "g")
     needs = "ρ − n"
     no_path = RULE
     limits = {
@@ -80,11 +91,11 @@ class Ramsey(Book):
         "α": (0.05, 0.95, "In this chapter, α is the part of income that goes to labor, so about two thirds is α = 2/3."),
         "n": (-0.03, 0.5, "It is a fraction, so 1 percent is population_growth=0.01."),
         "δ": (0, 1, "It is a fraction, so 5 percent is depreciation_rate=0.05."),
+        "g": (0, 0.2, "It is a fraction, so 2 percent is productivity_growth=0.02."),
         "σ": (0.05, 20, "It is about 1 in many textbooks, and often below 1 in the data."),
         "lasts": (1, 100, "It is a whole number of years from 1 to 100."), "begins": (1, 100, "It is a whole number of years from 1 to 100."),
     }
-    whole = SWITCH
-    optional = {"δ": 0.0}
+    optional = {"δ": 0.0, "g": 0.0}
     meaning = {
         "capital_share": "capital share, 1 − α, the part of income that goes to capital",
         "α": "labor share",
@@ -93,6 +104,7 @@ class Ramsey(Book):
         "σ": "intertemporal elasticity",
         "A": "productivity",
         "δ": "depreciation rate",
+        "g": "productivity growth",
         "k": "capital per person",
         "lasts": "years until the change ends",
         "begins": "years until the change begins",
@@ -104,6 +116,7 @@ class Ramsey(Book):
         "g_c": "growth rate of consumption",
         "k_dot": "change of capital per person",
         "c_dot": "change of consumption per person",
+        "r*": "interest rate in the steady state",
         "k*": "capital per person in the steady state",
         "y*": "output per person in the steady state",
         "c*": "consumption per person in the steady state",
@@ -124,12 +137,12 @@ class Ramsey(Book):
     axis_names = {"r": "Interest rate, r", "c": "Consumption per person, c", "s": "Saving rate, s", "half_life": "Half-life (years)", "λ_1": "Stable eigenvalue, λ₁"}
     axes = (("k", "c"), ("ρ", "k*"), ("ρ", "c*"), ("ρ", "s*"), ("k", "y"), ("k", "r"), ("k", "w"), ("k", "s"), ("k", "g_c"), ("σ", "half_life"), ("σ", "λ_1"), ("n", "k_G"), ("n", "c_G"), ("A", "y*"))
     reach = {
-        "capital_share": (0.15, 0.6), "α": (0.4, 0.85), "ρ": (0.015, 0.1), "n": (0.0, 0.035), "σ": (0.1, 3.0), "A": (0.5, 2.0), "δ": (0.0, 0.12), "k": 3.0,
+        "capital_share": (0.15, 0.6), "α": (0.4, 0.85), "ρ": (0.015, 0.1), "n": (0.0, 0.035), "σ": (0.1, 3.0), "A": (0.5, 2.0), "δ": (0.0, 0.12), "g": (0.0, 0.04), "k": 3.0,
         "lasts": (1, 40), "begins": (1, 40), "guess": 2.0,
     }  # fmt: skip
     graphs = {
         "phase diagram": "_draw_phase", "other paths": "_draw_others", "over time": "_draw_over_time", "prices": "_draw_prices",
-        "euler equation": "_draw_euler", "golden rule": "_draw_golden_rule",
+        "euler equation": "_draw_euler", "golden rule": "_draw_golden_rule", "per person": "_draw_per_person",
     }  # fmt: skip
     lines_of = {"over time": ("y", "s"), "prices": ("r", "w"), "euler equation": ("g_c",), "golden rule": ("k_G", "c_G")}
     still = ("k_G", "c_G", "det", "λ_1", "λ_2", "half_life")
@@ -139,7 +152,7 @@ class Ramsey(Book):
     years = 100
     when = "steady state"
     real_letters = ("capital_share", "n", "δ", "A", "k")
-    _switch: dict[str, float] = {}  # the letters that change only for some years, or later, and their other value
+    forever = ("k_G", "c_G", "det", "λ_1", "λ_2", "half_life")
 
     @classmethod
     def rows_of(cls, letters: set[str]) -> list[str]:
@@ -156,40 +169,34 @@ class Ramsey(Book):
         if lost and {"k_dot", "c_dot"} <= names:  # the computer finds the steady state when the student leaves it out
             super()._read("\n".join([text, *(f"{i} = ?" for i in lost)]))
 
+        self.graphs = {i: v for i, v in type(self).graphs.items() if i != "per person" or "g" in self._numbers}
+        for i, said in self.meaning.items():
+            if "g" in self._numbers and said == type(self).meaning.get(i):
+                self.meaning[i] = "wage of an effective worker" if i == "w" else said.replace("per person", EFFECTIVE).replace("growth rate of consumption", "growth rate of consumption per person")
+
+    def _needed(self) -> object:
+        """What has to be above zero. With productivity growth, more is needed than ρ > n."""
+        self.needs = "ρ + g / σ − n − g" if "g" in self._numbers else "ρ − n"
+        self.no_path = GROWING if "g" in self._numbers else RULE
+        return super()._needed()
+
     def _solve(self) -> None:
         here = self._numbers
-        if "ρ" in here and "n" in here and not here["ρ"] > here["n"]:
+        if {"ρ", "n", "g", "σ"} <= here.keys():
+            if not here["ρ"] + here["g"] / here["σ"] > here["n"] + here["g"] + 1e-12:
+                raise ValueError(f"{GROWING} Here, ρ + g/σ is {typed(clean(here['ρ'] + here['g'] / here['σ']))} and n + g is {typed(clean(here['n'] + here['g']))}.")
+        elif "ρ" in here and "n" in here and not here["ρ"] > here["n"]:
             raise ValueError(f"{RULE} Here, ρ is {typed(here['ρ'])} and n is {typed(here['n'])}.")
-        if here.get("n", 0) + here.get("δ", 0) < 0:
+        if here.get("n", 0) + here.get("δ", 0) + here.get("g", 0) < 0:
             raise ValueError("n + δ cannot be below zero. Without it, capital per person has no steady state.")
         names = {x.name for x in self._lines}
         if "k_dot" in names and "c_dot" not in names:
             raise ValueError("dk/dt is there, but nothing says how the choice of the households changes. Add a line such as dc/dt = σ c (r − ρ), and c = ?")
         super()._solve()
-        if self._switch:
-            from pymacro103._live import Engine
-
-            path = Engine(self._lines, here, self._plan(), self._needed()).path(here, here_until(self) + 1)
-            fixed = {i for i in self._values if i.endswith("*") or i in ("k_G", "c_G", "det", "λ_1", "λ_2", "half_life")}
-            self._values |= {i: v for i, v in path[0].items() if i in self._values and i not in fixed and i not in here}
-            self._values |= {i: path[-1][i] for i in fixed}  # the steady state to which the economy goes in the end
-
-    def _switch_words(self) -> set[str]:
-        """lasts or begins, when this economy has a change that ends or begins later."""
-        return {i for i in SWITCH if i in self._numbers} if self._switch else set()
-
-    def _plan(self) -> dict:
-        if "lasts" in self._numbers and self._switch:
-            return {i: {"first": 0, "last": "lasts", "rest": v} for i, v in self._switch.items()}
-        if "begins" in self._numbers and self._switch:
-            return {i: {"first": "begins", "last": eq.ALWAYS, "rest": v} for i, v in self._switch.items()}
-        return {}
 
     def _flow_arms(self):
         """The saddle path as the computer finds it, without the closed forms of the book."""
         return eq.flow_of(self._lines, self._numbers, self._needed()).arms(self._numbers)
-
-    # A change for some years, or one that comes later --------------------------------------------------------
 
     def change(self, *lines: str, name: str | None = None, lasts: int | None = None, begins: int | None = None, **new):
         """A copy of the economy with other numbers or another equation. The first economy stays as it is.
@@ -206,33 +213,7 @@ class Ramsey(Book):
 
         The economy starts with the capital of before, because capital cannot jump. Consumption can.
         """
-        if lasts is None and begins is None:
-            return super().change(*lines, name=name, **new)
-        if lasts is not None and begins is not None:
-            raise ValueError("Write lasts= for a change that ends, or begins= for one that comes later, and not both.")
-        if lines or not new:
-            raise ValueError("lasts= and begins= belong to a change of numbers, such as .change(discount_rate=0.06, lasts=10).")
-        if self._switch:
-            raise ValueError("This economy already has a change that ends or begins later. Start again from the first economy.")
-        word, years = ("lasts", lasts) if lasts is not None else ("begins", begins)
-        letters = list(self._own_names(new))
-        if "k" in letters:
-            raise ValueError("k0 is the capital of year 0, so it has no end and no later beginning. Leave out lasts= and begins=, or k0=.")
-        first = self._with({i for i in letters if i in self.optional})
-        first = first._added(word, first._number(word, years))
-        made = super(Ramsey, first).change(name=name, **new)
-        made._switch = {i: first._numbers[i] for i in letters if abs(made._numbers[i] - first._numbers[i]) > 1e-12}
-        made._solve()
-        until = f"for {years} year{'' if years == 1 else 's'}" if word == "lasts" else f"from year {years} on"
-        made.name = name or f"{made.name}, {until}"
-        return made
-
-    def _added(self, letter: str, value: float) -> Ramsey:
-        """The same economy with one more number that does nothing yet."""
-        made = copy.copy(self)
-        note = type(self).meaning[letter]
-        made._read(f"{letter} = {typed(value)}   # {note}\n{self._text()}")
-        return made
+        return super().change(*lines, name=name, lasts=lasts, begins=begins, **new)
 
     def _own_names(self, numbers: dict[str, object]) -> dict[str, object]:
         """The share of labor and the share of capital are two names for one choice."""
@@ -245,23 +226,6 @@ class Ramsey(Book):
                     elif i in numbers and isinstance(numbers[i], (list, tuple)):
                         numbers[mine if mine != "α" else "labor_share"] = [1 - v for v in numbers.pop(i)]
         return super()._own_names(numbers)
-
-    def _library(self):
-        made = super()._library()
-        if made is not None and self._switch:
-            word = next(i for i in SWITCH if i in self._numbers)
-            before, first = made._before, made
-            made = first._added(word, self._numbers[word])
-            made._before = before._added(word, self._numbers[word]) if before is not None else None
-            made._switch = self._switch
-            made._solve()
-        return made
-
-    def _simulate_years(self, years: int, shocks: dict) -> Result:
-        if shocks:
-            one = self._keyword(next(iter(shocks)))
-            raise ValueError(f"In continuous time, a change that ends has its years in .change(), such as .change({one}={typed(self[next(iter(shocks))])}, lasts=10).table(years={years}).")
-        return super()._simulate_years(years, shocks)
 
     def python(self, years: int | None = None, **months) -> Code:
         """The Python program that does the same calculation with SciPy, without this library."""
@@ -285,7 +249,8 @@ class Ramsey(Book):
             graph = graph or next(iter(self.graphs))
             if graph in self.graphs:
                 self._need(graph, *self.lines_of.get(graph, ()))
-                return self._key_graph(graph)
+                made = self._key_graph(graph)
+                return made if "g" not in self._numbers or graph == "per person" else per_effective_worker(made)
         made = Model._plot(self, graph, x, y)
         return made
 
@@ -308,23 +273,6 @@ class Ramsey(Book):
             return None
         made._before = before
         return made if made._as_taught() else None
-
-    def _letters_of(self, d: Drawing, *sources: str) -> list[str]:
-        found = d.needs(*sources)
-        return [i for i in d.now_numbers if i in found or i in SWITCH]
-
-    def _drawn(self, year: int | None = None) -> Drawing:
-        return Drawing(self, plan=self._plan(), year=year)
-
-    def _end(self, d: Drawing, letter: str) -> dict:
-        """A letter with a star in the end: after a change for some years, it is the one of before."""
-        return d.now(letter, start=list(self._switch)) if "lasts" in d.now_numbers and self._switch else d.now(letter)
-
-    def _dashed(self, d: Drawing) -> object:
-        """What the dashed lines are: the ones of before, which also come back, or which stay for some years."""
-        if "lasts" in self._switch_words():
-            return words("dashed: before the change, and again from year ", d.now("lasts"))
-        return words("dashed: until year ", d.now("begins")) if "begins" in self._switch_words() else "dashed: before the change"
 
     # The graphs ----------------------------------------------------------------------------------------------
 
@@ -448,7 +396,8 @@ class Ramsey(Book):
     def _ended(made: Graph) -> Graph:
         """What the graph says when ρ is not above n any more."""
         made._picture.story["answer"] = {"$": "value", "of": "c"}
-        made._picture.story["none"] = f"{RULE} Move ρ up or n down."
+        grows = any(i == "g" for i in made._scene.state.now)
+        made._picture.story["none"] = f"{GROWING if grows else RULE} Move ρ up or {'g' if grows else 'n'} down."
         return made
 
     def _draw_others(self) -> Graph:
@@ -502,15 +451,6 @@ class Ramsey(Book):
         made._picture.story["inputs"] = []
         return self._ended(made)
 
-    def _panel(self, d: Drawing, y: str, panel: str, years: int, rest: str | None = None, room: float = 1.25) -> None:
-        end = None if rest is None or rest not in d.names else self._end(d, rest)
-        d.time([y], years, panel=panel, rest=end, room=room)
-        for a in d.layout["annotations"]:
-            if a.get("yref") == "y" + panel and not isinstance(a["text"], str):
-                a["text"] = ""  # "steady state": the key names the dotted line once
-            elif a.get("yref") == "y" + panel and a["text"] == "steady state":
-                a["text"] = ""
-
     def _over_time(self, d: Drawing, last: int) -> tuple[object, list]:
         """The words for the two graphs over the years."""
         c0, c1 = d.start("c", year=0), d.now("c", year=0)
@@ -532,16 +472,7 @@ class Ramsey(Book):
         letters = self._letters_of(d, "c", "k*", "k_dot", "c_dot")
         d.shift, d.timed = [*letters, "equation"], True
         years = self.years
-        for y, panel, rest in (("k", "", "k*"), ("c", "2", "c*"), ("y", "3", "y*"), ("s", "4", "s*")):
-            self._panel(d, y, panel, years, rest)
-        for i, one in (("", "k"), ("2", "c"), ("3", "y"), ("4", "s")):  # the panels have full names, and a phone has no room for both
-            d.layout["yaxis" + i]["title"]["text"] = one
-        solid = [i for i, t in enumerate(d.data) if t["line"]["color"] == BLUE and "dash" not in t["line"]] if not d.named else []
-        d.four_panels(
-            [("Capital", "per person, k"), ("Consumption", "per person, c"), ("Output", "per person, y"), ("Saving rate", "s = 1 − c/y")],
-            [("line", THE_NAME if d.named else "now", BLUE), ("dash", self._before.place if d.named and self._before else "without the change", QUIET), ("dots", "steady state", INK)],
-        )  # fmt: skip
-        d.legend[0] |= {"show": True, "traces": solid} if solid else {"show": True}
+        self._four(d, [("k", "Capital", "per person, k", "k*"), ("c", "Consumption", "per person, c", "c*"), ("y", "Output", "per person, y", "y*"), ("s", "Saving rate", "s = 1 − c/y", "s*")], years)
         if self._as_taught() and not d.named:
             paths_steps(self, d, years)
         first, tell = self._over_time(d, years)
@@ -559,15 +490,18 @@ class Ramsey(Book):
         d.shift, d.timed, d.brief = [*letters, "equation"], True, True
         years = self.years
         self._panel(d, "r", "", years, None)
-        end = self._end(d, "ρ")
+        grows = "r*" in d.names
+        end = self._end(d, "r*" if grows else "ρ")
         d.line([0, years], [end, end], INK, width=1.4, dash="dot")
-        d.note(years, end, "r = ρ", INK, xanchor="right", yanchor="top", yshift=-3)
+        d.note(years, end, "r = ρ + g/σ" if grows else "r = ρ", INK, xanchor="right", yanchor="top", yshift=-3)
         self._panel(d, "w", "2", years, None)
         d.two_panels()
         d.layout["yaxis"]["title"]["text"], d.layout["yaxis2"]["title"]["text"] = "Interest rate, r", "Wage, w"
         d.layout["margin"] |= {"r": 20}
         r0, r1, w0, w1 = d.start("r", year=0), d.now("r", year=0), d.start("w", year=0), d.now("w", year=0)
-        first = words("Firms pay each factor its marginal product. In year 0, the interest rate is ", calc("*", r1, 100), " percent, and the wage is ", w1, ". In the steady state, the interest rate is equal to the discount rate, ", calc("*", end, 100), " percent.")
+        if grows:
+            d.layout["yaxis2"]["title"]["text"] = "Wage of an effective worker, w"
+        first = words("Firms pay each factor its marginal product. In year 0, the interest rate is ", calc("*", r1, 100), " percent, and the wage is ", w1, ". In the steady state, the interest rate is ", "ρ + g/σ, " if grows else "equal to the discount rate, ", calc("*", end, 100), " percent.")
         tell = [words(goes(d, "the interest rate in year 0", calc("*", r1, 100), calc("*", r0, 100)), " percent, and ", goes(d, "the wage in year 0", w1, w0), ". ", instead(f"After {years} years, the wage", d.start("w", year=years), d.now("w", year=years)))]
         return self._ended(d.finish(
             words("The interest rate and the wage in ", d.place()),
@@ -585,13 +519,14 @@ class Ramsey(Book):
         top = level(max(0.04, 1.5 * d.value_of(d.start("g_c"))), calc("*", calc("most", d.now("g_c"), 0), 1.15))
         bottom = calc("*", level(0.02, calc("*", d.now("g_c", at={"k": high}), -1.2)), -1)
         made = d.curve(
-            "k", "g_c", ends=(low, high), height=[bottom, top], title=words("The Euler equation in ", d.place()), reasons=REASONS["euler"],
-            still="Where does consumption stop growing? Move σ. Which point of the curve does not move?",
+            "k", "g_c", ends=(low, high), height=[bottom, top], title=words("The Euler equation in ", d.place()), reasons=REASONS["growing" if "g" in d.now_numbers else "euler"],
+            still="Move g. Where does the steady state go on this curve, and why?" if "g" in d.now_numbers else "Where does consumption stop growing? Move σ. Which point of the curve does not move?",
             first=words("With k = ", d.now("k"), ", an investment pays r = ", calc("*", d.now("r"), 100), " percent, and people discount the future by ρ = ", calc("*", d.now("ρ"), 100), " percent. So their consumption ", if_positive(calc("-", size(d.now("g_c")), 5e-6), words(if_positive(d.now("g_c"), "grows", "falls"), " by ", calc("*", size(d.now("g_c")), 100), " percent a year."), "stands still.")),
         )  # fmt: skip
         note = Drawing(self)
-        note.mark(rest, 0, hover=words("steady state<br>k* = ", rest, "<br>consumption stands still"))
-        note.note(rest, 0, words("k* = ", rest), INK, yanchor="bottom", xanchor="left", yshift=5, xshift=4)
+        up = d.now("g") if "g" in d.now_numbers else 0  # in the steady state, consumption per person grows with productivity
+        note.mark(rest, up, hover=words("steady state<br>k* = ", rest, "<br>consumption per person grows by ", calc("*", up, 100), " percent") if up else words("steady state<br>k* = ", rest, "<br>consumption stands still"))
+        note.note(rest, up, words("k* = ", rest), INK, yanchor="bottom", xanchor="left", yshift=5, xshift=4)
         for t in note.data:
             for key in ("twin", "key", "long"):
                 t.pop(key, None)
@@ -601,6 +536,8 @@ class Ramsey(Book):
         p.layout["yaxis"]["title"] = {"text": "Growth rate of consumption, ċ/c", "standoff": 8}
         p.equations = [*d.equation("r"), *d.equation("g_c")]
         p.subtitle = "consumption grows as long as the interest rate is above the discount rate"
+        if "g" in d.now_numbers:
+            p.subtitle = "in the steady state, consumption per person grows with productivity: σ (r* − ρ) = g"
         return self._ended(made)
 
     def _draw_golden_rule(self) -> Graph:
@@ -630,22 +567,40 @@ class Ramsey(Book):
         d.layout["margin"] |= {"r": 30}
         more = calc("*", calc("-", calc("/", best, eats), 1), 100)
         first = if_positive(gold, words(
-            "People choose k* = ", rest, " and consume ", eats, " in the steady state. The golden rule, k", "_G = ", gold, ", would give ", calc("round", more), " percent more consumption. But the way there needs years of low consumption, and with ρ above n, the higher consumption of later is not worth it.",
+            "People choose k* = ", rest, " and consume ", eats, " in the steady state. The golden rule, k", "_G = ", gold, ", would give ", calc("round", more), " percent more consumption. But the way there needs years of low consumption, and with ", "ρ + g/σ above n + g" if "g" in d.now_numbers else "ρ above n", ", the higher consumption of later is not worth it.",
         ), words("People choose k* = ", rest, " and consume ", eats, ". With this n, more capital always means more consumption, so the golden rule has no highest point."))  # fmt: skip
         tell = [words(goes(d, "capital in the steady state", rest, d.start("k*")), ", and ", goes(d, "consumption", eats, d.start("c*")))]
         return self._ended(d.finish(
             words("The steady state and the golden rule in ", d.place()),
             d.story([], letters, "Move ρ towards n. What happens to the distance between the two points?", [], first, tell),
-            d.sliders(letters), [*d.equation("k*"), *d.equation("k_G")], "the modified golden rule f′(k*) = ρ, and the golden rule f′(k_G) = n" if "δ" not in d.now_numbers else "the modified golden rule f′(k*) = ρ + δ, and the golden rule f′(k_G) = n + δ",
+            d.sliders(letters), [*d.equation("k*"), *d.equation("k_G")], _golden_words(d.now_numbers),
         ))  # fmt: skip
+
+    def _draw_per_person(self) -> Graph:
+        """Output, consumption, capital, and the wage of a person when productivity grows. On a ratio scale, constant growth is a straight line."""
+        if "g" not in self._numbers:
+            raise ValueError('This graph is for an economy with growing productivity, such as pm.ramsey(productivity_growth=0.02).plot("per person"). Without it, the graph "over time" shows the numbers per person.')
+        made = per_person_graph(self, "c", "y", said="In the long run, output, consumption, capital, and the wage of a person all grow by g = ", why=" percent a year. The households do not choose this rate: it comes from outside the model.",
+                                still="Raise g, and then raise A. Which change makes the lines steeper forever, and which one only moves them up?", equations=("r*", "k*"))  # fmt: skip
+        return self._ended(made)
 
     def _draw_data(self) -> Graph:
         return data_path_graph(self)
 
 
-def here_until(model: Ramsey) -> int:
-    """The number of years after which nothing changes any more."""
-    return int(max(model._numbers.get(i, 0) for i in SWITCH))
+def _golden_words(letters) -> str:
+    """The two rules, with the letters of this economy."""
+    more = " + δ" if "δ" in letters else ""
+    if "g" in letters:
+        return f"the modified golden rule f′(k*) = ρ + g/σ{more}, and the golden rule f′(k_G) = n + g{more}"
+    return f"the modified golden rule f′(k*) = ρ{more}, and the golden rule f′(k_G) = n{more}"
+
+
+def per_effective_worker(made: Graph) -> Graph:
+    """The words of a graph, when k, y, and c are measured per effective worker."""
+    if made._picture.subtitle.startswith("in the steady state, consumption per person"):  # the Euler equation is about a person
+        return made
+    return in_other_words(in_other_words(made, "per person", EFFECTIVE), "for each person", "for each effective worker")
 
 
 def typed_text(text: str) -> str:
@@ -657,7 +612,7 @@ def typed_text(text: str) -> str:
 
 def ramsey(
     capital_share: float = Usual(1 / 3), discount_rate: float = Usual(0.04), population_growth: float = Usual(0.01), intertemporal_elasticity: float = Usual(1),
-    productivity: float = Usual(1), k0: float | None = None, depreciation_rate: float | None = None, *, labor_share: float | None = None, name: str | None = None,
+    productivity: float = Usual(1), k0: float | None = None, depreciation_rate: float | None = None, productivity_growth: float | None = None, *, labor_share: float | None = None, name: str | None = None,
     country: str | None = None, start: int | None = None, end: int | None = None, data: object = None,
 ) -> Ramsey:  # fmt: skip
     """The Ramsey model of Chapter 3: an economy in which households choose how much to save.
@@ -672,6 +627,8 @@ def ramsey(
     pm.ramsey().change(discount_rate=0.06, lasts=10).plot()    ten impatient years, and everybody knows when they end
     pm.ramsey().change(productivity=1.2, begins=10).plot()     news today about a better technology in ten years
 
+    pm.ramsey(productivity_growth=0.02).plot("per person")     growth that does not end, because productivity grows
+
     With true data:
 
     korea = pm.ramsey(country="South Korea", start=1970)       the numbers of South Korea
@@ -685,13 +642,16 @@ def ramsey(
     productivity: A
     k0: capital per person in year 0. Without it, the economy starts in its steady state.
     depreciation_rate: δ, the part of capital that wears out each year. The book leaves it out, and so does this function without it.
+    productivity_growth: g, the growth rate of the technology that makes each worker more productive, such as 0.02. Without it, productivity stays the same, as
+        in the book. With it, k, y, and c are measured per effective worker, and k0 too. The graph "per person" shows what a person has.
     labor_share: α of the book. Write it in the place of capital_share if you like.
     name: the name of the economy
     country: a real country, such as "Bolivia" or "BOL". Then the data set the capital share, population growth, depreciation, productivity, and k0.
     start, end: the first and the last year of the data. Without them, all years since 1990.
     data: your own table, with the names and units of pm.data("variables").
 
-    The graphs are "phase diagram", "other paths", "over time", "prices", "euler equation", and "golden rule". With a country, there is also "data".
+    The graphs are "phase diagram", "other paths", "over time", "prices", "euler equation", and "golden rule". With productivity_growth, there is also
+    "per person", and with a country, there is also "data".
     """
     if labor_share is not None and not isinstance(capital_share, Usual):
         raise ValueError("Write capital_share or labor_share, and not both. Together they are 1.")
@@ -702,11 +662,11 @@ def ramsey(
         real.fits(Ramsey, {i: v for i, v in facts.items()})
         wear = facts.get("δ") if depreciation_rate is None else depreciation_rate
         made = ramsey(
-            facts["capital_share"], discount_rate, facts["n"], intertemporal_elasticity, facts["A"], facts["k"], wear, name=name or real.country,
+            facts["capital_share"], discount_rate, facts["n"], intertemporal_elasticity, facts["A"], facts["k"], wear, productivity_growth, name=name or real.country,
         )  # fmt: skip
         return real.tell(made, {i: v for i, v in facts.items() if i != "δ" or depreciation_rate is None}, note, derived)
     share = {"capital_share": capital_share} if labor_share is None else {"α": labor_share}
-    numbers = share | {"ρ": discount_rate, "n": population_growth, "σ": intertemporal_elasticity, "A": productivity} | ({} if depreciation_rate is None else {"δ": depreciation_rate})
+    numbers = share | {"ρ": discount_rate, "n": population_growth, "σ": intertemporal_elasticity, "A": productivity} | ({} if depreciation_rate is None else {"δ": depreciation_rate}) | ({} if productivity_growth is None else {"g": productivity_growth})
     name = name or "Islandia"
     first = Ramsey.make(name, **numbers, k=1 if k0 is None else k0)  # every number is checked before the steady state needs it
     return first if k0 is not None else Ramsey.make(name, **numbers, k=first["k*"])

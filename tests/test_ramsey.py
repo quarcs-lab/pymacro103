@@ -97,7 +97,7 @@ def test_mistakes_get_a_clear_message(call, words):
 def test_the_equations_make_the_same_model_again(call):
     m = made(call)
     if not m._switch:
-        again = pm.learn.ramsey(re.sub(r"(?m)^(\w+) =", lambda x: {"discount_rate": "ρ", "population_growth": "n", "intertemporal_elasticity": "σ", "productivity": "A", "depreciation_rate": "δ", "labor_share": "α"}.get(x[1], x[1]) + " =", repr(m.equations())))
+        again = pm.learn.ramsey(re.sub(r"(?m)^(\w+) =", lambda x: {"discount_rate": "ρ", "population_growth": "n", "intertemporal_elasticity": "σ", "productivity": "A", "depreciation_rate": "δ", "productivity_growth": "g", "labor_share": "α"}.get(x[1], x[1]) + " =", repr(m.equations())))
         assert again["c"] == pytest.approx(m["c"], rel=1e-6)
     assert "\\dot{k}" in m.equations()._repr_latex_()
 
@@ -162,3 +162,36 @@ def test_the_change_over_time_is_a_letter_with_a_dot():
     assert "k\u0307" in page and "k_dot" not in page
     said = str(pm.learn.ramsey("α = 2/3, ρ = 0.04, n = 0.01, σ = 1, A = 1, k0 = 8\ny = A k^(1 - α)\nr = (1 - α) A k^(-α)\ndk/dt = y - n k - c\ndc/dt = σ c (r - ρ)").check())
     assert "k\u0307 = 0.583" in said and "_dot" not in said
+
+
+def test_productivity_growth():
+    """Per effective worker: r* = ρ + g/σ, and with g = 0 every number is the one of the model without it."""
+    from scipy.integrate import solve_ivp
+
+    ρ, n, g, σ, δ, A, b = 0.04, 0.01, 0.02, 0.5, 0.05, 1.1, 0.35
+    m = pm.ramsey(b, ρ, n, σ, A, 3, δ, g)
+    k = (b * A / (ρ + g / σ + δ)) ** (1 / (1 - b))
+    c = A * k**b - (n + g + δ) * k
+    assert m["r*"] == pytest.approx(0.08) and m["k*"] == pytest.approx(k) and m["c*"] == pytest.approx(c)
+    assert m._flow_arms().stable == pytest.approx(m["λ_1"], rel=1e-6) and m._flow_arms().k == pytest.approx(k, rel=1e-8)
+
+    def back(t, x):
+        return [-(A * x[0] ** b - (n + g + δ) * x[0] - x[1]), -x[1] * (σ * (b * A * x[0] ** (b - 1) - δ - ρ) - g)]
+
+    slope = b * A * k ** (b - 1) - (n + g + δ) - m["λ_1"]
+    arrive = lambda t, x: x[0] - 3  # noqa: E731
+    arrive.terminal = True
+    path = solve_ivp(back, [0, 1000], [k - 1e-6, c - 1e-6 * slope], events=arrive, rtol=1e-11, atol=1e-13)
+    assert m["c"] == pytest.approx(path.y[1, -1], rel=1e-6)
+    calm, zero = pm.ramsey(k0=8), pm.ramsey(k0=8, productivity_growth=0)
+    assert all(zero[i] == pytest.approx(calm[i], abs=1e-9) for i in calm._values)
+    with pytest.raises(ValueError, match="ρ . g/σ > n . g"):
+        pm.ramsey(productivity_growth=0.05, intertemporal_elasticity=3)
+
+
+def test_the_base_case_with_two_percent_population_growth():
+    """Numbers that another program calculated for the base case with n = 0.02."""
+    m = pm.ramsey(population_growth=0.02)
+    assert (m["k*"], m["c*"], m["k_G"], m["c_G"], m["λ_1"], m["half_life"]) == pytest.approx((24.0563, 2.40563, 68.0414, 2.72166, -0.042599, 16.27), rel=1e-4)
+    assert (m.change(k0=10)["c"], m.change(k0=6)["c"], m.change(discount_rate=0.03)["c"]) == pytest.approx((1.412797, 1.05211, 1.99977), rel=1e-5)
+    assert m.change(discount_rate=0.05, lasts=20)["c"] == pytest.approx(2.68713, rel=1e-5)

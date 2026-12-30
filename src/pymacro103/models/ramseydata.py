@@ -8,11 +8,12 @@ import pandas as pd
 from pymacro103 import _data
 from pymacro103._draw import Drawing
 from pymacro103._facts import Real
-from pymacro103._live import THE_NAME, Graph, calc, if_positive, level, words
+from pymacro103._live import Graph, calc, if_positive, words
 from pymacro103._look import ALONG, BLUE, GRAY, INK, axis
 from pymacro103._model import Model
 from pymacro103._say import several
 from pymacro103._words import clean, the
+from pymacro103.models._paths import path_beside_data
 
 DEPRECIATION = 0.05  # the capital of the data is estimated with this rate
 COLUMNS = ("gdp_per_person", "capital_per_person", "labor_share", "population")
@@ -46,47 +47,7 @@ def facts_of(real: Real, depreciation: float | None, discount: float) -> tuple[d
 
 def data_path_graph(model) -> Graph:
     """The income that the model predicts from the first year on, beside the income of the data."""
-    real = model.true.real
-    t = real.values("gdp_per_person", least=2).gdp_per_person / 1000
-    first = int(real.values("gdp_per_person", "capital_per_person", least=2).index[0])
-    t = t[t.index >= first]
-    last = int(t.index[-1])
-    years = last - first
-    d = model._drawn()
-    letters = model._letters_of(d, "c", "y")
-    d.shift, d.timed = [*letters, "equation"], True
-    actual = [clean(float(f"{v:.5g}")) for v in t]
-    when_ = [int(i) for i in t.index]
-    x = list(range(first, last + 1))
-    hover = "%{x}<br>the model: %{y:.3~g} thousand dollars"
-    before, now = d.years(years, "y", start=True), d.years(years, "y")
-    d.old(x, before, now, ALONG, hover)
-    d.line(when_, actual, INK, "%{x}<br>the data: %{y:.3~g} thousand dollars", width=2.8)
-    d.line(x, now, ALONG, hover, width=3.2)
-    top = level(1.15 * max(max(actual), d.value_of(calc("max", before))), calc("*", calc("max", now), 1.05))
-    d.layout["xaxis"] = axis("Year", range=[first, last])
-    d.layout["yaxis"] = axis("Output per person (thousand US dollars)", range=[0, top])
-    d.layout["margin"] |= {"r": 24}
-    d.legend = [
-        {"mark": "line", "text": "GDP per person in the data", "color": INK, "show": True}, {"mark": "line", "text": "the model", "color": ALONG, "show": True},
-        {"mark": "dash", "text": "the model without the change", "color": ALONG, "traces": [0]},
-    ]
-    end, said = actual[-1], d.now("y", year=years)
-    part = calc("/", end, said)
-    # the yearly rate at which productivity has to grow to close the gap, when capital keeps its place relative to output
-    first_words = words(
-        "In ", str(first), ", the model starts with the capital and the output of ", THE_NAME, ". In ", str(last), ", it predicts ", said, " thousand dollars for each person, and the data say ", clean(float(f"{end:.3g}")), ". ",
-        if_positive(
-            calc("-", part, 1.05), "The model leaves something out: better technology. In the model, A is the same number in every year, so growth ends when capital is near its steady state.",
-            if_positive(calc("-", 0.95, part), "The country grew less than the model says. What could have gone wrong? Lost productivity, crises, and high risk for investors are not in this model.", "The two are close."),
-        ),
-    )  # fmt: skip
-    made = d.finish(
-        words("The model and the data: ", d.place()),
-        d.story([], letters, "Which part of the growth of this country comes from more capital? Move ρ and A.", [], first_words, []),
-        d.sliders(letters), [], "output per person of the model, beside GDP per person", height=430,
-    )  # fmt: skip
-    return model._ended(made)
+    return model._ended(path_beside_data(model, "c", "y", still="Which part of the growth of this country comes from more capital? Move ρ and A. Then give the model productivity_growth=0.02."))
 
 
 # The Euler equation in the data ---------------------------------------------------------------------------

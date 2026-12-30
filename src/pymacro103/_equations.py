@@ -154,7 +154,7 @@ class Line:
     @property
     def is_number(self) -> bool:
         """True for A = 2 and v = 1/2, and False for y = A k."""
-        return self.name is not None and self.right is not None and not letters_in(self.right)
+        return not (self.name or "").endswith("_dot") and self.name is not None and self.right is not None and not letters_in(self.right)
 
     @property
     def is_open(self) -> bool:

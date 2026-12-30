@@ -35,14 +35,19 @@ from pymacro103.models.growthfacts import (
     research_spending,
     world_population,
 )
+from pymacro103.models.innovation import expanding_varieties, quality_ladder, semi_endogenous_growth
 from pymacro103.models.institutions import institutions_and_income
+from pymacro103.models.lasting import ak, learning_by_doing
+from pymacro103.models.openeconomy import small_open_economy
 from pymacro103.models.ramsey import ramsey
 from pymacro103.models.ramseydata import consumption_growth_and_interest_rate
+from pymacro103.models.solow import solow
+from pymacro103.models.twocapitals import human_capital, poverty_trap
 
 __version__ = "0.1.0"
 __all__ = [
-    "augmented_solow", "consumption_growth_and_interest_rate", "convergence", "current_account", "data", "development_accounting", "growth_accounting", "income_since_1820", "institutions_and_income", "learn", "long_run_growth",
-    "ramsey", "research_spending", "save", "table", "world_population",
+    "ak", "augmented_solow", "consumption_growth_and_interest_rate", "convergence", "current_account", "data", "development_accounting", "expanding_varieties", "growth_accounting", "human_capital", "income_since_1820", "institutions_and_income", "learn", "learning_by_doing", "long_run_growth",
+    "poverty_trap", "quality_ladder", "ramsey", "research_spending", "save", "semi_endogenous_growth", "small_open_economy", "solow", "table", "world_population",
 ]  # fmt: skip
 
 

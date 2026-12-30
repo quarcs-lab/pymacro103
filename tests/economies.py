@@ -10,7 +10,8 @@ ECONOMIES = {
         "pm.ramsey().change(productivity=1.2, begins=10)", "pm.ramsey().change(k0=12)", "pm.ramsey(k0=8).change(intertemporal_elasticity=0.3)",
         "pm.ramsey(depreciation_rate=0.05)", "pm.ramsey().change(depreciation_rate=0.03, population_growth=0, capital_share=0.4)", "pm.ramsey(population_growth=0)",
         "pm.ramsey(labor_share=0.6).change(labor_share=0.7, productivity=0.8)", "pm.ramsey(k0=2, intertemporal_elasticity=3).change(population_growth=0.02)",
-        "pm.learn.ramsey(TYPED)", "pm.learn.ramsey(TYPED).change(rho=0.03)", "pm.learn.ramsey(TYPED.replace('- n k', '- n k - 0.1'))",
+        "pm.ramsey(productivity_growth=0.02)", "pm.ramsey().change(productivity_growth=0.02)", "pm.ramsey(productivity_growth=0.02, depreciation_rate=0.05, k0=2).change(intertemporal_elasticity=0.5)",
+        "pm.ramsey(productivity_growth=0.02).change(productivity_growth=0.03, lasts=20)", "pm.learn.ramsey(TYPED)", "pm.learn.ramsey(TYPED).change(rho=0.03)", "pm.learn.ramsey(TYPED.replace('- n k', '- n k - 0.1'))",
     ],
     "growth_accounting": ["pm.growth_accounting()", "pm.growth_accounting().change(capital_growth=6, capital_share=0.4)", "pm.growth_accounting(output_growth=-1, capital_growth=0.5, labor_growth=2).change(output_growth=1)"],
     "development_accounting": [
@@ -20,7 +21,7 @@ ECONOMIES = {
 }  # fmt: skip
 REAL = [
     'pm.ramsey(country="South Korea", start=1970)', 'pm.ramsey(country="Bolivia")', 'pm.ramsey(country="United States").change(discount_rate=0.03)',
-    'pm.ramsey(country="Japan", start=1960, end=1990, discount_rate=0.05)',
+    'pm.ramsey(country="South Korea", start=1970, productivity_growth=0.02)', 'pm.ramsey(country="Japan", start=1960, end=1990, discount_rate=0.05)',
     'pm.growth_accounting(country="Japan", start=1971, end=1990, labor_input="human capital")', 'pm.growth_accounting(country="China").change(capital_share=0.5)',
     'pm.development_accounting(country="Bolivia", compared_with="Chile", year=1990)', 'pm.development_accounting(country="South Korea").change(output_per_worker=1.2)',
 ]  # fmt: skip

@@ -21,6 +21,7 @@ WHY = {
     "σ": ("People move consumption between years more easily", "People want a smoother consumption over the years"),
     "n": ("The population grows faster", "The population grows more slowly"),
     "δ": ("Capital wears out faster", "Capital wears out more slowly"),
+    "g": ("Productivity grows faster", "Productivity grows more slowly"),
     "A": ("The same capital produces more output", "The same capital produces less output"),
     "capital_share": ("Capital becomes more important in production", "Capital becomes less important in production"),
     "α": ("Labor becomes more important in production", "Labor becomes less important in production"),
@@ -36,15 +37,24 @@ REASONS = {
         "capital_share": WHY["capital_share"], "α": WHY["α"], "n": WHY["n"],
     }
 }
+REASONS["growing"] = REASONS["euler"] | {
+    "begin": " In the steady state, it is equal to productivity growth. Below the steady state, it is higher, and above it, it is lower.",
+    "σ": (*WHY["σ"], "The curve turns around the capital at which the interest rate is equal to ρ. Only there, σ does not matter."),
+    "ρ": (*WHY["ρ"], "The curve crosses zero where the interest rate is equal to the discount rate."), "g": WHY["g"],
+}
 LINES = {  # what each letter does to the two lines
     "ρ": ("Shift of the line ċ = 0", "ρ is not on the axes. The line ċ = 0 stands at the capital at which the interest rate is equal to {pay}, so it shifts to the {side}. The line k̇ = 0 stays, because it only describes the use of output."),
     "σ": ("Only the saddle path turns", "σ is not in the steady state, so both lines stay. Only the saddle path turns around the same steady state: it becomes {steep}."),
     "n": ("The line k̇ = 0 turns", "New people need capital too. Now there are {more} of them each year, so at every k the consumption that keeps capital per person constant is {low}. The line ċ = 0 stays, because n does not change what an investment pays."),
+    "g": ("Both lines move", "Capital has to grow with productivity, so the line k̇ = 0 is {low} at every k. People who expect to be richer later want to save less, so capital has to pay {more}, ρ + g/σ, and the line ċ = 0 shifts to the {side}."),
     "δ": ("Both lines move", "Depreciation is a cost of capital. The line k̇ = 0 is {low} at every k, and an investment pays {less}, so the line ċ = 0 shifts to the {side}."),
     "A": ("Both lines shift", "The line k̇ = 0 is {low} at every k, because there is {more} output. An investment pays {less}, so the line ċ = 0 shifts to the {side}."),
     "capital_share": ("Both lines move", "Capital has another exponent in the production function. So the line k̇ = 0 gets another form, and the line ċ = 0 shifts to the {side}."),
     "α": ("Both lines move", "Capital has another exponent in the production function. So the line k̇ = 0 gets another form, and the line ċ = 0 shifts to the {side}."),
 }
+
+
+GROWING_SIGMA = ("Shift of the line ċ = 0", "Consumption grows in the steady state. When people move consumption {easy} easily, they ask for {less} interest, ρ + g/σ, so the line ċ = 0 shifts to the {side}. The line k̇ = 0 stays.")
 
 
 def why(d, letter: str) -> object:
@@ -60,7 +70,7 @@ def _filled(d, letter: str, text: str) -> dict:
     fills = {
         "side": if_positive(more, "right", "left"), "steep": if_positive(up, "steeper", "flatter"),
         "low": if_positive(better, "higher", "lower"), "less": if_positive(better, "more", "less"), "more": if_positive(up, "more", "less"),
-        "pay": "ρ + δ" if "δ" in d.now_numbers else "ρ",
+        "easy": if_positive(up, "more", "less"), "pay": "ρ + g/σ" if "g" in d.now_numbers else "ρ",
     }  # fmt: skip
     parts: list[object] = []
     for piece in text.split("{"):
@@ -120,15 +130,16 @@ def phase_steps(model, d, still_k, path, high: object, height: list) -> None:
     )  # fmt: skip
 
     # One letter after the other: what it does to the lines -----------------------------------------------------
-    for letter in ("ρ", "σ", "n", "δ", "A", "capital_share", "α"):
+    grows = "g" in d.now_numbers
+    for letter in ("ρ", "σ", "n", "g", "δ", "A", "capital_share", "α"):
         if letter not in d.now_numbers:
             continue
         s.round([letter])
-        title, text = LINES[letter]
+        title, text = GROWING_SIGMA if letter == "σ" and grows else LINES[letter]
         with s.drawn():
             if letter not in ("ρ", "σ"):
                 s.shifts(still_k, (0, tall), (0.35, 0.6, 0.85))
-            if letter not in ("σ", "n"):
+            if letter not in ("σ", "n") or (letter == "σ" and grows):
                 for part in (0.2, 0.8):
                     y = calc("*", tall, part)
                     s.arrow([r0, r1], [y, y], "shift")
@@ -136,7 +147,7 @@ def phase_steps(model, d, still_k, path, high: object, height: list) -> None:
                 s.shifts(path, (0, tall), (0.12, 0.3, 0.7, 0.9))
             d.dot(k1, d.now("c", start=[letter]), color=INK, hover=words("k = ", k1))
             d.note(k1, d.now("c", start=[letter]), "the economy now", INK, xanchor="right", yanchor="bottom", xshift=-8, yshift=4)
-        s.step("turn" if letter == "σ" else "form" if letter in ("capital_share", "α") else "shift", title, words(why(d, letter), _filled(d, letter, text)), again=again)
+        s.step("turn" if letter == "σ" and not grows else "form" if letter in ("capital_share", "α") else "shift", title, words(why(d, letter), _filled(d, letter, text)), again=again)
 
     # All changes together: the jump, and then the way --------------------------------------------------------
     s.round([], whole=True)
@@ -202,8 +213,9 @@ def _because(d) -> object:
     up = calc("-", d.now("c"), d.start("c", at={"k": d.now("k")}))
     texts = {
         "ρ": if_positive(up, "Impatient people consume more today and save less.", "Patient people consume less today, so that they can save more."),
-        "σ": "The steady state is the same, and people only choose another speed.",
+        "σ": "People ask for another interest rate when their consumption grows." if "g" in d.now_numbers else "The steady state is the same, and people only choose another speed.",
         "n": if_positive(up, "Fewer new people need capital, so more is left to consume.", "More new people need capital, so less is left to consume."),
+        "g": "Two forces work against each other: people who will be richer later want to consume more today, and capital has to grow with productivity.",
         "δ": if_positive(up, "Less capital has to be replaced, so more is left to consume.", "More capital has to be replaced, so less is left to consume."),
         "A": "Two forces work against each other: richer people want to consume more, and an investment that pays more makes them save more.",
         "capital_share": "The economy has another production function, so people have another income today and another reason to save.",
@@ -228,7 +240,7 @@ def _lesson(d, calm: object, c0: object, c1: object, e1: object) -> object:
 
 def paths_steps(model, d, years: int) -> None:
     """The four paths over the years: which of them jumps, and which ones only move slowly."""
-    letters = [i for i in ("k", "ρ", "σ", "n", "δ", "A", "capital_share", "α") if i in d.now_numbers]
+    letters = [i for i in ("k", "ρ", "σ", "n", "g", "δ", "A", "capital_share", "α") if i in d.now_numbers]
     ends, comes = "lasts" in model._switch_words(), "begins" in model._switch_words()
     s = Steps(d)
     s.start("Start", words("Without a change, capital per person starts at ", d.start("k"), ", and consumption at ", d.start("c"), "."))
@@ -257,7 +269,7 @@ def paths_steps(model, d, years: int) -> None:
         "end", f"After {years} years",
         words(instead("Capital per person", d.start("k", year=years), d.now("k", year=years)), ", and ", instead("consumption", d.start("c", year=years), d.now("c", year=years)), ". ",
               "The change was only for some years, so the lines come back to the dashed ones." if ends else if_positive(
-                  calc("most", differ(d.now("k*"), d.start("k*"), 1e-6), differ(d.now("c*"), d.start("c*"), 1e-6)), "The levels are other ones, but in the long run no line of this model grows. For growth without an end, productivity has to grow.",
+                  calc("most", differ(d.now("k*"), d.start("k*"), 1e-6), differ(d.now("c*"), d.start("c*"), 1e-6)), "The levels are other ones, but in the long run no line of this graph grows. " + ("The numbers per person grow with productivity." if "g" in d.now_numbers else "For growth without an end, productivity has to grow."),
                   "Both paths lead to the same steady state, and only the time that they need is another one.")),
     )  # fmt: skip
     s.finish()
