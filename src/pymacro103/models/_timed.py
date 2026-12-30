@@ -9,7 +9,7 @@ from pymacro103._draw import Drawing
 from pymacro103._facts import same_story
 from pymacro103._live import THE_NAME, words
 from pymacro103._look import BLUE, INK, QUIET
-from pymacro103._model import Result
+from pymacro103._model import Code, Result
 from pymacro103._words import typed
 from pymacro103.models._make import Book
 
@@ -91,6 +91,15 @@ class Timed(Book):
         until = f"for {years} year{'' if years == 1 else 's'}" if word == "lasts" else f"from year {years} on"
         made.name = name or f"{made.name}, {until}"
         return made
+
+    def python(self, years: int | None = None, **months) -> Code:
+        """The Python program that does the same calculation with SciPy, without this library."""
+        from pymacro103.models.flowcode import program
+
+        years = self._how_long(years, months)
+        if self._switch_words():
+            raise ValueError("The Python program is for a change that lasts forever. Leave out lasts= and begins=.")
+        return Code(program(self, self.years if years is None else int(years)))
 
     def _added(self, letter: str, value: float) -> Timed:
         """The same economy with one more number that does nothing yet."""

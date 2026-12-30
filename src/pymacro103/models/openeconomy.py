@@ -259,4 +259,12 @@ def small_open_economy(
     return fast(SmallOpenEconomy, name, numbers | {"a": float(foreign_assets) + first["k"]}, rows_for(set()))
 
 
+
+
+def with_wealth(*, name: str | None = None, **numbers) -> SmallOpenEconomy:
+    """The same economy when a student types the wealth a instead of the foreign assets."""
+    letters = {word: letter for letter, word in SmallOpenEconomy.arguments.items()}
+    return SmallOpenEconomy.make(name or "Islandia", **{letters.get(i, i): v for i, v in numbers.items()})
+
+
 __all__ = ["SmallOpenEconomy", "small_open_economy"]

@@ -1,4 +1,4 @@
-"""Institutions and income, Chapter 7: the regressions of D. Acemoglu, S. Johnson, and J. A. Robinson (2001) with their own data.
+"""Institutions and income, Chapter 8: the regressions of D. Acemoglu, S. Johnson, and J. A. Robinson (2001) with their own data.
 
 The data have no clear license, so the library has no copy. A function reads them from the public data folder of the book Intermediate Macroeconomics (Macro 102) when a
 student needs them, and keeps them until Python stops.
@@ -215,7 +215,7 @@ def _exclusion_graph(t: pd.DataFrame, sample: str, controls: tuple[str, ...]) ->
 
 
 def institutions_and_income(sample: str = "all", controls: str | list[str] | tuple[str, ...] = (), country: str | None = None) -> Evidence:
-    """Do institutions make countries rich? The regressions of Acemoglu, Johnson, and Robinson (2001), Chapter 7.
+    """Do institutions make countries rich? The regressions of Acemoglu, Johnson, and Robinson (2001), Chapter 8.
 
     pm.institutions_and_income()                                          the simple regression, and the estimate with the instrument
     pm.institutions_and_income().plot("instrument")                       the first stage and the reduced form

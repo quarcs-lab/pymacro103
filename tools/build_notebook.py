@@ -4,8 +4,9 @@
     uv run python tools/build_notebook.py --check    fail when one of them is old
     uv run python tools/build_notebook.py --run      write them, and run each one with the library of this folder
 
-Change this script or tools/notebook_content.py, and not the notebooks. A saved notebook has no output, so that it stays
-small. Every number in the words has a test in tests/test_notebooks.py.
+Change this script, tools/lessons.py, tools/reference.py, or tools/notebook_content.py, and not the notebooks. A saved notebook has no output, so that it stays
+small. The library calculates the numbers in the words, and the ones of Chapter 3 have a test in
+tests/test_notebooks.py.
 """
 
 import sys
@@ -22,7 +23,7 @@ INSTALL = f"# Version {edition.VERSION} of the library, always the same one\n%pi
 
 def written(name: str) -> str:
     cells = []
-    for n, part in enumerate(notebook_content.NOTEBOOKS[name]):
+    for n, part in enumerate(notebook_content.NOTEBOOKS[name]()):
         kind, text = part if isinstance(part, tuple) else ("words", part)
         text = INSTALL if text == "INSTALL" else text.strip("\n")
         cell = new_code_cell(text) if kind == "python" else new_markdown_cell(text)

@@ -61,7 +61,9 @@ def made(call: str):
 def left_out(model) -> tuple[str, ...]:
     """Graphs that a changed economy refuses, with a clear message."""
     if getattr(model, "_switch", None):
-        return "other paths", "golden rule"
+        return "other paths", "golden rule", "different starts"
+    if model.function == "learning_by_doing" and abs(model["α"] + model["η"] - 1) > 1e-9:
+        return ("over time",)
     if model.function != "ramsey":
         return ()
     return () if model._as_taught() or model._library() or model._completed() else ("over time", "prices", "euler equation", "golden rule")

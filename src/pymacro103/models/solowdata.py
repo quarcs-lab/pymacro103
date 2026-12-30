@@ -19,6 +19,13 @@ LOW, HIGH = -6.5, 1.4  # the ends of a ratio scale from 1/90 to 2.6 times the Un
 NARROW = -3.4  # the model itself predicts smaller differences
 
 
+class Physical(World):
+    """The world with one kind of capital. A share of 1 has no steady state, so the slider stops before it."""
+
+    reach = World.reach | {"capital_share": (0.1, 0.75)}
+    limits = World.limits | {"capital_share": (0.01, 0.9, "It is a fraction, so one third is 1/3.")}
+
+
 class Human(World):
     """The same cloud with a second share."""
 
@@ -71,7 +78,7 @@ def incomes_graph(country: str, share: float, human: float | None = None) -> Gra
     names = list(t.index)
     find(me, table, names, f" from {FIRST} to {LAST}")
     both = human is not None
-    d, places = cloud(me, names, {"capital_share": share} | ({"human_capital_share": human} if both else {}), None, kind=Human if both else World)
+    d, places = cloud(me, names, {"capital_share": share} | ({"human_capital_share": human} if both else {}), None, kind=Human if both else Physical)
     s, n, y = (d.table(i, [clean(float(f"{v:.5g}")) for v in col]) for i, col in (("s", t.s / 100), ("n", t.n / 100), ("y", t.y / t.y[US])))
     us = names.index(US)
     more = 0.02 + DEPRECIATION  # better technology and depreciation, the same everywhere

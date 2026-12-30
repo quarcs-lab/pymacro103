@@ -294,4 +294,7 @@ The Euler equation of Chapter 3 beside the data of the United States: does consu
 - Data: U.S. Bureau of Economic Analysis and Board of Governors of the Federal Reserve System, via FRED, October 15, 2026.""",
 ]
 
-NOTEBOOKS = {CHAPTER: RAMSEY, "reference/ramsey": REFERENCE_RAMSEY, DATA_NAME: REFERENCE_DATA}
+from lessons import LESSONS  # noqa: E402
+from reference import REFERENCE  # noqa: E402
+
+NOTEBOOKS = dict(sorted({CHAPTER: lambda: RAMSEY, "reference/ramsey": lambda: REFERENCE_RAMSEY, DATA_NAME: lambda: REFERENCE_DATA, **LESSONS, **REFERENCE}.items()))

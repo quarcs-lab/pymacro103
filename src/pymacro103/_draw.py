@@ -349,11 +349,12 @@ class Drawing:
                 most = calc("most" if sign > 0 else "least", most, t)
             return calc("*", most, sign * 1.06)
 
-        top = level(room * high, end(1)) if high > 0 else if_positive(end(1), level(size / 4, end(1)), 0)
+        dust = 1e-9 * size  # a result such as −0.00000000000001 is zero
+        top = level(room * high, end(1)) if high > 0 else if_positive(calc("-", end(1), dust), level(size / 4, end(1)), 0)
         if low < 0:
             bottom = calc("*", level(room * -low, end(-1)), -1)
         else:
-            bottom = if_positive(end(-1), calc("*", level(size / 4, end(-1)), -1), 0)
+            bottom = if_positive(calc("-", end(-1), dust), calc("*", level(size / 4, end(-1)), -1), 0)
         return [bottom, top]
 
     # Words ----------------------------------------------------------------------------------------
