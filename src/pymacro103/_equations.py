@@ -189,6 +189,16 @@ def plain(tree: object) -> object:
     return [tree.sign, plain(tree.left), plain(tree.right)]
 
 
+def names_in(tree: object) -> set[str]:
+    """All letters of such a plain tree."""
+    if isinstance(tree, str):
+        return {tree}
+    if isinstance(tree, list):
+        inside = tree[2] if tree[0] == "call" else tree[1:]
+        return set().union(*(names_in(x) for x in inside))
+    return set()
+
+
 # 2. Reading ---------------------------------------------------------------------------------
 
 
@@ -550,9 +560,7 @@ def flow_of(lines: list[Line], numbers: dict[str, float], needs: object = None):
     from pymacro103._flow import Flow
 
     jumping, stocks = jumps(lines), [i for i, (how, _) in moves(lines).items() if how == "flow"]
-    if not jumping:
-        if stocks:
-            raise EquationError(f"d{stocks[0]}/dt is there, but nothing says how the choice of the households changes. Add a line such as dc/dt = σ c (r − ρ), and c = ?")
+    if not jumping:  # only stocks, as in the Solow model: the engine follows them forward in time
         return None
     if len(jumping) > 1 or len(stocks) != 1:
         raise EquationError(f"This library follows one stock and one letter that jumps. Your model has {len(stocks)} and {len(jumping)}.")

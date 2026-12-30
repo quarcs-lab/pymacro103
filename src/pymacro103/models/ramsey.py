@@ -162,6 +162,9 @@ class Ramsey(Book):
             raise ValueError(f"{RULE} Here, ρ is {typed(here['ρ'])} and n is {typed(here['n'])}.")
         if here.get("n", 0) + here.get("δ", 0) < 0:
             raise ValueError("n + δ cannot be below zero. Without it, capital per person has no steady state.")
+        names = {x.name for x in self._lines}
+        if "k_dot" in names and "c_dot" not in names:
+            raise ValueError("dk/dt is there, but nothing says how the choice of the households changes. Add a line such as dc/dt = σ c (r − ρ), and c = ?")
         super()._solve()
         if self._switch:
             from pymacro103._live import Engine

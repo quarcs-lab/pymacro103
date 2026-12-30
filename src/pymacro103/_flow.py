@@ -12,6 +12,9 @@ web/live.js holds the same steps in the browser, and tests/test_flow.py compares
 How the saddle path is found. At the steady state, the path leaves in the direction of the eigenvector that belongs to
 the negative eigenvalue. From a point very close to it, the two equations are followed backward in time. Backward, the
 saddle path attracts all paths near it, so a small error at the start disappears.
+
+A model in which nothing jumps, such as the Solow model, has only stocks. `onward` follows them year by year, and it can follow
+several stocks together.
 """
 
 from __future__ import annotations
@@ -24,6 +27,7 @@ CLOSE = 1e-4  # so close to the steady state, the saddle path is a straight line
 STEP = 0.1  # of z, the distance from the steady state on a logarithmic scale
 FAR = 40.0  # the last z: capital is almost zero there, or astronomically high
 QUARTER = 0.25  # of a year: one step of the path over time
+SHORT = 0.01  # and the shortest one
 CALM = 1e-10  # the economy is in its steady state
 
 
@@ -255,6 +259,26 @@ class Arms:
                     left -= h
             found.append((k, self.at(k)))
         return found
+
+
+def onward(f: Callable[[list[float]], list[float]], x: list[float]) -> list[float]:
+    """Stocks one year later, in a model in which nothing jumps. A stock that grows by more than 10 percent in one step gets shorter steps."""
+    left = 1.0
+    while left > 1e-12:
+        s1 = f(x)
+        h = min(left, QUARTER)
+        for a, b in zip(x, s1, strict=True):
+            if a > 0 and b:
+                h = min(h, max(0.1 * a / abs(b), SHORT))
+        h = min(h, left)
+        s2 = f([a + h / 2 * b for a, b in zip(x, s1, strict=True)])
+        s3 = f([a + h / 2 * b for a, b in zip(x, s2, strict=True)])
+        s4 = f([a + h * b for a, b in zip(x, s3, strict=True)])
+        x = [a + h / 6 * (b + 2 * c + 2 * d + e) for a, b, c, d, e in zip(x, s1, s2, s3, s4, strict=True)]
+        left -= h
+        if not all(math.isfinite(a) for a in x):
+            return [NAN] * len(x)
+    return x
 
 
 def follow(f: Callable, k: float, c: float, years: float, step: float = 0.1, most: float = math.inf) -> list[tuple[float, float]]:
