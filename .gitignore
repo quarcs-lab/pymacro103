@@ -1,0 +1,26 @@
+__pycache__/
+*.egg-info/
+.venv/
+dist/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.DS_Store
+
+# the website: tools/build_site.py and Quarto write these
+docs/_site/
+docs/.quarto/
+docs/_live/
+docs/_sidebars.yml
+docs/graphs/
+docs/lessons/
+docs/chapters/
+docs/models/
+docs/facts/
+docs/_pictures/
+docs/images/figures/
+docs/reference/
+docs/changelog.qmd
+docs/llms.txt
+docs/llms-full.txt
+docs/.gitignore
