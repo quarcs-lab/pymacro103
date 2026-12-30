@@ -93,13 +93,13 @@ class GrowthAccounting(Book):
     called = "growth_accounting"
     keywords = ("g_Y", "g_K", "g_L", "α")
     arguments = {"g_Y": "output_growth", "g_K": "capital_growth", "g_L": "labor_growth", "α": "capital_share"}
-    symbols = {"g_Y": "g_Y", "g_K": "g_K", "g_L": "g_L"}
+    symbols = {"g_Y": "output growth", "g_K": "capital growth", "g_L": "labor growth"}
     example = "g_A = g_Y − α g_K − (1 − α) g_L"
     limits = {"α": (0, 1, "It is the share of capital in income, so it is between zero and one.")}
     meaning = {
-        "g_Y": "growth of output (percent)",
-        "g_K": "growth of capital (percent)",
-        "g_L": "growth of labor (percent)",
+        "g_Y": "output growth, percent a year",
+        "g_K": "capital growth, percent a year",
+        "g_L": "labor growth, percent a year",
         "α": "share of capital in income",
         "from capital": "growth that comes from capital (points)",
         "from labor": "growth that comes from labor (points)",
@@ -130,9 +130,9 @@ class GrowthAccounting(Book):
             d.note(k, calc("most", y, 0), words("<b>", y, "</b>"), INK, yanchor="bottom", yshift=3)
         top = level(4, calc("*", calc("most", calc("max", ys), calc("max", was)), 1.25))
         least = calc("least", calc("min", ys), calc("min", was))
-        d.layout["xaxis"] = axis("", range=[-0.6, 3.6], tickvals=xs, ticktext=["Growth of<br>output", "from<br>capital", "from<br>labor", "from<br>productivity"], showgrid=False, zeroline=False, tickangle=0)
+        d.layout["xaxis"] = axis("Where growth comes from", range=[-0.6, 3.6], tickvals=xs, ticktext=["Growth of<br>output", "from<br>capital", "from<br>labor", "from<br>productivity"], showgrid=False, zeroline=False, tickangle=0)
         d.layout["yaxis"] = axis("Percentage points a year", range=[if_positive(calc("*", least, -1), calc("*", level(1, calc("*", calc("size", least), 1.2)), -1), 0), top], zerolinewidth=1.6)
-        d.layout["margin"] |= {"r": 20, "b": 62}
+        d.layout["margin"] |= {"r": 20, "b": 76}
         d.layout["barmode"] = "overlay"
         told = words(grows("Output", d.now("g_Y"), " a year", still="does not grow"), ". The contribution of capital is ", now[0], ", and the one of labor is ", now[1], ". ", _residual(*now, d.now("g_Y")))
         why = {
@@ -149,7 +149,7 @@ class GrowthAccounting(Book):
             s.step("plain", "The parts", words(cause, goes("The contribution of capital", old[0], now[0]), ", and ", goes("the contribution of labor", old[1], now[1]), "."), again="Now the next change.")
             s.step("end", "Productivity", words(why[i][-1], " ", goes("Growth of productivity", old[2], now[2], " percent"), "."))
         s.finish()
-        return d.finish(words("Where does growth come from in ", d.place(), "?"), d.story([], letters, "Raise g_K. Output grows as before. What happens to productivity?", [], told), d.sliders(letters), [*d.equation("from capital"), *d.equation("from labor"), *d.equation("g_A")])  # fmt: skip
+        return d.finish(words("Where does growth come from in ", d.place(), "?"), d.story([], letters, "Raise the growth of capital. Output grows as before. What happens to productivity?", [], told), d.sliders(letters), [*d.equation("from capital"), *d.equation("from labor"), *d.equation("g_A")])  # fmt: skip
 
     def _draw_world(self, country: str = "China") -> Graph:
         """The contributions in one real country, decade by decade."""
@@ -357,10 +357,10 @@ class DevelopmentAccounting(Book):
         d.data.append({"type": "bar", "x": xs, "y": ys, "width": 0.6, "marker": {"color": [INK, BLUE, GAP, ALONG], "opacity": 0.88}, "customdata": names, "hovertemplate": f"%{{customdata}}: %{{y:.3~g}} times the one of {there}<extra></extra>"})
         for k, y in enumerate(ys):
             d.note(k, y, words("<b>", y, "</b>"), INK, yanchor="bottom", yshift=3)
-        d.legend = [{"mark": "dash", "text": there, "color": INK, "show": True}]
-        d.layout["xaxis"] = axis("", range=[-0.6, 3.6], tickvals=xs, ticktext=["Output per<br>worker", "from<br>capital", "from human<br>capital", "from<br>productivity"], showgrid=False, zeroline=False, tickangle=0)
+        d.legend = [{"mark": "dots", "text": there, "color": INK, "show": True}]
+        d.layout["xaxis"] = axis("Where the gap comes from", range=[-0.6, 3.6], tickvals=xs, ticktext=["Output per<br>worker", "from<br>capital", "from human<br>capital", "from<br>productivity"], showgrid=False, zeroline=False, tickangle=0)
         d.layout["yaxis"] = axis(f"Compared with {there}", range=[0, level(1.3, calc("*", calc("most", calc("max", ys), calc("max", was)), 1.2))])
-        d.layout["margin"] |= {"r": 20, "b": 62}
+        d.layout["margin"] |= {"r": 20, "b": 76}
         d.layout["barmode"] = "overlay"
         share = tenth(d.now("share_A"))
         told = words(d.now("from capital"), " × ", d.now("h"), " × ", d.now("A"), " = ", d.now("y"), ". With the capital-output ratio and the human capital of ", there, ", output per worker would be ", d.now("A"), " times the one there. ", first_of(
@@ -460,7 +460,7 @@ def development_world(country: str, year: int, share: float, other: str = "Unite
     d.line([low, high], [low, high], INK, "", width=1.3, dash="dot")
     here = [pick(d.now("me"), i) for i in (y, productivity, inputs)]
     named_points(d, calc("log2", y), calc("log2", productivity), names, y, f"output per worker: %{{customdata:.3~g}} times the one of {there}", words("<b>", NAME, "</b><br>output per worker: ", here[0], "<br>capital and human capital: ", here[2], "<br>productivity: ", here[1]))
-    d.legend = [{"mark": "dash", "text": "productivity is the whole gap", "color": INK, "show": True}, {"mark": "point", "text": THE_NAME, "color": BLUE, "show": True}]
+    d.legend = [{"mark": "dots", "text": "productivity is the whole gap", "color": INK, "show": True}, {"mark": "point", "text": THE_NAME, "color": BLUE, "show": True}]
     ticks = list(range(math.ceil(low), math.floor(high) + 1))
     for one, title in (("xaxis", f"Output per worker ({there} = 1, ratio scale)"), ("yaxis", f"Productivity ({there} = 1, ratio scale)")):
         d.layout[one] = axis(title, range=[low, high], tickvals=ticks, ticktext=[_as_fraction(i) for i in ticks], zeroline=False)

@@ -163,7 +163,7 @@ def _instrument_graph(t: pd.DataFrame, me: str, sample: str, controls: tuple[str
     x = _without(t.logem4, t, columns)
     d, places = cloud(me, names, {}, None)
     xs = d.table("x", [round(float(v), 3) for v in x])
-    ends = [float(np.floor(2 * x.min()) / 2), float(np.ceil(2 * x.max()) / 2)]
+    ends = [float(np.floor(2 * x.min()) / 2) - 0.1, float(np.ceil(2 * x.max()) / 2) + 0.2]
     deaths = d.table("deaths", [round(float(v), 1) for v in t.extmort4])
     after = "<br>after the controls" if controls else ""
     for panel, v, fit, color, title in (("", t.avexpr, first, ALONG, f"Protection (0 to 10){after}"), ("2", t.logpgp95, reduced, BLUE, f"Log income{after}")):

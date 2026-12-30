@@ -166,10 +166,10 @@ def long_run_growth(country: str = "United States", periods: tuple[int, ...] = P
         d.legend = [{"mark": "bar", "text": THE_NAME, "color": BLUE, "show": True}, {"mark": "line", "text": "the typical country (median)", "color": INK, "show": True}]
         full = d.table("known", [[0 if v is None else v for v in row] for row in d.state.tables["rates"]])
         known = pick(d.now("me"), full)
-        d.layout["xaxis"] = axis("", range=[-0.6, len(xs) - 0.4], tickvals=xs, ticktext=[i.replace("–", "–<br>") for i in rates.columns], showgrid=False, zeroline=False, tickangle=0)
+        d.layout["xaxis"] = axis("Period", range=[-0.6, len(xs) - 0.4], tickvals=xs, ticktext=[i.replace("–", "–<br>") for i in rates.columns], showgrid=False, zeroline=False, tickangle=0)
         low = min(0.0, float(middle.min()))
-        d.layout["yaxis"] = axis("Growth of income per person (percent a year)", range=[calc("least", calc("*", level(1, calc("*", calc("min", known), -1.1)), if_positive(calc("*", calc("min", known), -1), -1, 0)), 1.1 * low), level(max(4.0, 1.1 * float(middle.max())), calc("*", calc("max", known), 1.1))], zerolinewidth=1.6)
-        d.layout["margin"] |= {"r": 24, "b": 56}
+        d.layout["yaxis"] = axis("Growth of income (percent a year)", range=[calc("least", calc("*", level(1, calc("*", calc("min", known), -1.1)), if_positive(calc("*", calc("min", known), -1), -1, 0)), 1.1 * low), level(max(4.0, 1.1 * float(middle.max())), calc("*", calc("max", known), 1.1))], zerolinewidth=1.6)
+        d.layout["margin"] |= {"r": 24, "b": 76}
         best = d.table("best", [str(rates.loc[i].idxmax()) for i in names])
         worst = d.table("worst", [str(rates.loc[i].idxmin()) for i in names])
         numbers = d.table("count", [int(rates.loc[i].notna().sum()) for i in names])
@@ -366,6 +366,7 @@ def _verdict(slope: object, t: object, need: object, speed: object, held: str = 
 
 
 TICKS = (500, 1000, 2000, 5000, 10000, 20000, 50000, 100000)
+FEW_TICKS = (500, 2000, 10000, 50000)  # a phone has no room for more below a graph
 
 
 def _absolute_graph(wide: pd.DataFrame, rows: list, me: str, said: str, start: int, end: int) -> Graph:
@@ -382,7 +383,7 @@ def _absolute_graph(wide: pd.DataFrame, rows: list, me: str, said: str, start: i
     mine = [pick(d.now("me"), i) for i in (levels, ys)]
     named_points(d, xs, ys, names, levels, "income in the first year: %{customdata:,} dollars<br>growth: %{y:.1f} percent a year", words("<b>", NAME, "</b><br>income in the first year: ", mine[0], " dollars<br>growth: ", tenth(mine[1]), " percent a year"))
     d.legend = [{"mark": "line", "text": f"regression line of {len(names)} countries", "color": SHIFT, "show": True}, {"mark": "point", "text": THE_NAME, "color": BLUE, "show": True}]
-    d.layout["xaxis"] = axis("Income per person in the first year (dollars, ratio scale)", range=ends, tickvals=[math.log2(v) for v in TICKS], ticktext=[f"{v:,}" for v in TICKS], zeroline=False)
+    d.layout["xaxis"] = axis("Income per person in the first year (dollars, ratio scale)", range=ends, tickvals=[math.log2(v) for v in FEW_TICKS], ticktext=[f"{v:,}" for v in FEW_TICKS], zeroline=False)
     spread = growth[: max(1, len(firsts) - 5)]
     d.layout["yaxis"] = axis(f"Growth until {end} (percent a year)", range=[math.floor(spread.min()) - 0.5, math.ceil(spread.max()) + 0.5])
     d.layout["margin"] |= {"r": 24}
@@ -415,7 +416,7 @@ def _conditional_graph(wide: pd.DataFrame, causes: pd.DataFrame, fit: Fit, me: s
     ratio = pick(d.now("me"), d.table("ratio", [_digits(2 ** float(v), 2) for v in x]))
     named_points(d, xs, ys, names, None, "growth beyond the other causes: %{y:.1f} points", words("<b>", NAME, "</b><br>first income: ", ratio, " times the one of similar countries<br>growth: ", tenth(mine[1]), " points more than similar countries"))
     d.legend = [{"mark": "line", "text": "with the other causes held constant", "color": SHIFT, "show": True}, {"mark": "point", "text": THE_NAME, "color": BLUE, "show": True}]
-    ticks = [i for i in range(-4, 5) if abs(i) <= far]
+    ticks = [i for i in range(-4, 5, 2 if far > 2.5 else 1) if abs(i) <= far]
     d.layout["xaxis"] = axis(f"Income in {start}, compared with similar countries", range=[-far, far], tickvals=ticks, ticktext=[f"1/{2**-i}" if i < 0 else "the same" if i == 0 else f"{2**i} times" for i in ticks], zeroline=False)
     d.layout["yaxis"] = axis("Growth, compared with similar countries (points)", range=[math.floor(y.min()) - 0.5, math.ceil(y.max()) + 0.5])
     d.layout["margin"] |= {"r": 24}
@@ -424,7 +425,7 @@ def _conditional_graph(wide: pd.DataFrame, causes: pd.DataFrame, fit: Fit, me: s
     plain = _speed(wide, start, end, None)[1]
     need = critical(fit.free)
     absolute = f"Without these causes, the slope of the same countries is {show(round(100 * plain['income'], 2)).replace('-', '−')} and not {show(round(100 * fit['income'], 2)).replace('-', '−')}."
-    first = words("In ", str(start), ", ", THE_NAME, " had ", ratio, f" times the income of countries with the same investment, population growth, and {school}. Its growth was then ", tenth(calc("size", mine[1])), " points a year ", if_positive(mine[1], "higher", "lower"), " than theirs. ",
+    first = words("In ", str(start), ", ", THE_NAME, " had ", if_positive(calc("-", 0.03, calc("size", calc("-", ratio, 1))), "about the same income as countries", words(ratio, " times the income of countries")), f" with the same investment, population growth, and {school}. Its growth was then ", tenth(calc("size", mine[1])), " points a year ", if_positive(mine[1], "higher", "lower"), " than theirs. ",
                   _verdict(round(fit["income"], 5), round(fit.t("income"), 3), round(need, 3), round(speed, 3), " with the other causes held constant"), " ", absolute)  # fmt: skip
     d.source = f"{source} Both axes show what is left of a variable after a regression on these three. {OIL} The three causes can also depend on growth, so this is a description, and no proof of a cause. Data: {_data.PENN}"
     return d.finish(f"Conditional convergence: {len(names)} {'countries' if said in ('countries', 'your countries') else said}", d.story([], [], "Which countries grew much faster than similar ones? What did they have that this regression leaves out?", [], first), [], [], "growth = a + b ln(first income) + causes of the steady state, with b below zero", places=places, height=480)
@@ -593,7 +594,7 @@ def _research_across(latest: pd.DataFrame, of: str, me: str) -> Graph:
     mine = [pick(d.now("me"), i) for i in (told, level_, d.table("year", [str(int(v)) for v in t.year]))]
     what = ("income: ", " dollars a person") if of == "income" else ("growth: ", " percent a year")
     named_points(d, xs, ys, names, told, "research: %{customdata} percent of GDP", words("<b>", NAME, "</b><br>research in ", mine[2], ": ", mine[0], f" percent of GDP<br>{what[0]}", mine[1], what[1]))
-    shown = [i for i in range(-6, 4) if ends[0] <= i <= ends[1]]
+    shown = [i for i in range(-6, 4, 2) if ends[0] <= i <= ends[1]]
     d.layout["xaxis"] = axis("Research and development (percent of GDP, ratio scale)", range=ends, tickvals=shown, ticktext=[f"{2.0**i:.2g}" for i in shown], zeroline=False)
     if of == "income":
         d.layout["yaxis"] = axis("GDP per person in 2023 (dollars, ratio scale)", range=[math.floor(y.min()), math.ceil(y.max())], tickvals=[math.log2(v) for v in TICKS], ticktext=[f"{v:,}" for v in TICKS], zeroline=False)

@@ -181,7 +181,7 @@ def test_the_numbers_on_research():
 
 
 def test_world_population_follows_kremer():
-    """M. Kremer (1993) finds a growth rate that rises by about 0.52 points for each billion people, until 1960."""
+    """M. Kremer (1993) has a slope of about 0.52 points for each billion people, in a sample that ends in 1990."""
     t = growthfacts._population_growth()
     old = t[t.end <= 1960]
     slope = 1000 * (old.population * old.growth).sum() / (old.population**2).sum()

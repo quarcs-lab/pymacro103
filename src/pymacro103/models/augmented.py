@@ -19,7 +19,17 @@ from pymacro103._live import NAME, THE_NAME, Graph, calc, if_positive, pick, wor
 from pymacro103._look import BLUE, INK, axis
 from pymacro103._regression import Fit, least_squares, two_sided
 from pymacro103._table import Table
-from pymacro103.models.growthfacts import OIL, TICKS, _conditional_graph, _enough, _sample, _speed, _year, oil_producers
+from pymacro103.models.growthfacts import (
+    FEW_TICKS,
+    OIL,
+    TICKS,
+    _conditional_graph,
+    _enough,
+    _sample,
+    _speed,
+    _year,
+    oil_producers,
+)
 from pymacro103.models.realdata import World, cloud, named_points
 
 REPLACED = 5  # growth of technology plus depreciation in percent a year, the number of Mankiw, Romer, and Weil
@@ -154,9 +164,9 @@ def _level_graph(t: pd.DataFrame, kind: str, me: str, said: str, start: int, end
     d.old_dot(mine[3], mine[2], (mine[1], mine[2]), BLUE, words("<b>", NAME, "</b> with the first numbers"))
     factor = calc("power", 2, calc("-", mine[2], mine[1]))
     named_points(d, xs, ys, names, of, f"income in {end}: %{{customdata:,}} dollars", words("<b>", NAME, f"</b><br>income in {end}: ", mine[0], " dollars<br>", factor, " times what the model says"))
-    d.legend = [{"mark": "dash", "text": "the model is right", "color": INK, "show": True}, {"mark": "point", "text": THE_NAME, "color": BLUE, "show": True}]
-    for one, title in (("xaxis", f"Income in {end} that the model says (dollars, ratio scale)"), ("yaxis", f"Income per person in {end} (dollars, ratio scale)")):
-        d.layout[one] = axis(title, range=[low, high], tickvals=[math.log2(v) for v in TICKS], ticktext=[f"{v:,}" for v in TICKS], zeroline=False)
+    d.legend = [{"mark": "dots", "text": "the model is right", "color": INK, "show": True}, {"mark": "point", "text": THE_NAME, "color": BLUE, "show": True}]
+    for one, title, ticks in (("xaxis", f"Income in {end} that the model says (dollars, ratio scale)", FEW_TICKS), ("yaxis", f"Income per person in {end} (dollars, ratio scale)", TICKS)):
+        d.layout[one] = axis(title, range=[low, high], tickvals=[math.log2(v) for v in ticks], ticktext=[f"{v:,}" for v in ticks], zeroline=False)
     d.layout["margin"] |= {"r": 24}
     moved = calc("+", calc("size", calc("-", d.now("α"), d.start("α"))), calc("size", calc("-", d.now(second), d.start(second))))
     seen = if_positive(calc("+", explained, 0.5), words("explains ", explained, " percent of the differences in log income"), "misses by more than a model that gives every country the same income")
