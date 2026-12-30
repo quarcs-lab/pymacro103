@@ -9,6 +9,7 @@ from pathlib import Path
 from economies import DATA, ECONOMIES, REAL, TYPED
 
 import pymacro103 as pm
+from pymacro103._evidence import Evidence
 from pymacro103._live import Graph, State
 
 HERE = Path(__file__).parent
@@ -59,8 +60,10 @@ def made(call: str):
 
 def left_out(model) -> tuple[str, ...]:
     """Graphs that a changed economy refuses, with a clear message."""
-    if model._switch:
+    if getattr(model, "_switch", None):
         return "other paths", "golden rule"
+    if model.function != "ramsey":
+        return ()
     return () if model._as_taught() or model._library() or model._completed() else ("over time", "prices", "euler equation", "golden rule")
 
 
@@ -72,8 +75,10 @@ def all_graphs() -> dict[str, Graph]:
             graphs |= {f"{call[3:]}, {g}": model.plot(g) for g in model.graphs if g not in left_out(model)}
     for call in REAL:
         model = made(call)
-        graphs |= {f"{call[3:]}, {g}": model.plot(g) for g in ("phase diagram", "over time", "data")}
-    graphs |= {call[3:]: made(call) for call in DATA}
+        graphs |= {f"{call[3:]}, {g}": model.plot(g) for g in (("phase diagram", "over time", "data") if model.function == "ramsey" else model.graphs)}
+    for call in DATA:
+        found = made(call)
+        graphs |= {f"{call[3:]}, {g}": found.plot(g) for g in found.graphs} if isinstance(found, Evidence) else {call[3:]: found}
     base = pm.ramsey()
     graphs |= {
         "two economies": base.compare(pm.ramsey(name="Mainland", discount_rate=0.03)).plot(), "a prediction": base.predict(discount_rate=0.03, c="up"),
