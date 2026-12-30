@@ -356,6 +356,8 @@ def _letter(name: str, head: bool = True) -> str:
     """Δk becomes Δ and an italic k, as in a book, and y_today gets a small word. A word stays as it is."""
 
     def one(word: str) -> str:
+        if word.endswith("_dot"):  # the change over time: a letter with a dot
+            return f'<span class="letter"><i>{word[:-4]}\u0307</i></span>'
         if found := SMALL.fullmatch(word):
             return f'<span class="letter">{found[1]}<sub>{found[2]}</sub>{found[3]}</span>'
         found = LETTER.fullmatch(word)
@@ -387,6 +389,8 @@ def column_words(name: str) -> str:
 
 def _latex(name: str, head: bool = True) -> str:
     def one(word: str) -> str:
+        if word.endswith("_dot"):
+            return rf"$\dot{{{word[:-4]}}}$"
         if found := SMALL.fullmatch(word):
             return rf"$\mathrm{{{found[1]}}}_{{\mathrm{{{found[2]}}}}}{'^*' if found[3] else ''}$"
         found = LETTER.fullmatch(word)

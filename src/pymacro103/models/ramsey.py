@@ -531,6 +531,8 @@ class Ramsey(Book):
         years = self.years
         for y, panel, rest in (("k", "", "k*"), ("c", "2", "c*"), ("y", "3", "y*"), ("s", "4", "s*")):
             self._panel(d, y, panel, years, rest)
+        for i, one in (("", "k"), ("2", "c"), ("3", "y"), ("4", "s")):  # the panels have full names, and a phone has no room for both
+            d.layout["yaxis" + i]["title"]["text"] = one
         solid = [i for i, t in enumerate(d.data) if t["line"]["color"] == BLUE and "dash" not in t["line"]] if not d.named else []
         d.four_panels(
             [("Capital", "per person, k"), ("Consumption", "per person, c"), ("Output", "per person, y"), ("Saving rate", "s = 1 − c/y")],
@@ -542,7 +544,7 @@ class Ramsey(Book):
         first, tell = self._over_time(d, years)
         made = d.finish(
             words(d.place() if d.named else "", if_positive(1, "", "") if d.named else "", " and " if d.named else "", self._before.place if d.named and self._before else words("The transition of ", d.place())),
-            d.story([], letters, "Move ρ, σ, or k0. Which of the four lines jumps in year 0, and which ones cannot?", [], first, tell),
+            d.story([], letters, "Move ρ, σ, or k₀. Which of the four lines jumps in year 0, and which ones cannot?", [], first, tell),
             d.sliders(letters), [], "capital cannot jump, so output cannot jump either", height=520,
         )  # fmt: skip
         return self._ended(made)
@@ -566,7 +568,7 @@ class Ramsey(Book):
         tell = [words(goes(d, "the interest rate in year 0", calc("*", r1, 100), calc("*", r0, 100)), " percent, and ", goes(d, "the wage in year 0", w1, w0), ". ", instead(f"After {years} years, the wage", d.start("w", year=years), d.now("w", year=years)))]
         return self._ended(d.finish(
             words("The interest rate and the wage in ", d.place()),
-            d.story([], letters, "Lower k0. Who gains when capital is scarce, the owners of capital or the workers?", [], first, tell),
+            d.story([], letters, "Lower k₀. Who gains when capital is scarce, the owners of capital or the workers?", [], first, tell),
             d.sliders(letters), [*d.equation("r"), *d.equation("w")], "the market economy follows the same path as the planner",
         ))  # fmt: skip
 

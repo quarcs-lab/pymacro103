@@ -155,3 +155,10 @@ def test_the_examples_of_the_readme_run():
 def test_no_text_of_another_library():
     for file in (ROOT / "src").rglob("*.py"):
         assert not re.search(r"pymacro10[12](?!.*engine)|pm\.solow", file.read_text(encoding="utf-8")), file.name
+
+
+def test_the_change_over_time_is_a_letter_with_a_dot():
+    page = pm.ramsey(k0=8).table(years=3)._repr_html_()
+    assert "k\u0307" in page and "k_dot" not in page
+    said = str(pm.learn.ramsey("α = 2/3, ρ = 0.04, n = 0.01, σ = 1, A = 1, k0 = 8\ny = A k^(1 - α)\nr = (1 - α) A k^(-α)\ndk/dt = y - n k - c\ndc/dt = σ c (r - ρ)").check())
+    assert "k\u0307 = 0.583" in said and "_dot" not in said

@@ -630,6 +630,8 @@ class Drawing:
             if x0 > 0
             else level(max(5, 2.5 * abs(x0)), calc("size", self.now(x))),
         )
+        if self.engine.flow and y == self.engine.flow.jump and x0 > 0:
+            low = calc("*", high, 0.02)  # a saddle path can go up without an end where the stock is zero
         if values:
             high = level(1.06 * max(values), calc("*", self.now(x), 1.06))
         if x0 <= 0:

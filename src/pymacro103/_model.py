@@ -1197,6 +1197,7 @@ class Model:
             if eq.moves(self._lines) and any(i.endswith("*") for i in right) and not all(i.endswith("*") for i in wrong):
                 rows.append("A ✓ compares a line with the equations of the library. After a new equation, the lines for the steady state may need a change too.")
         said_ = re.sub(r"(?<!\w)-(?=[\d.])", "−", "\n".join(rows))
+        said_ = re.sub(r"(?<!\w)(\w)_dot(?!\w)", "\\1\u0307", said_)
         return Check(said_, False if wrong else None if left_out or not right else True, graph)
 
     def _compared_with(self) -> Model:
