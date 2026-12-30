@@ -1,5 +1,9 @@
 """One line for each economy that the tests of the graphs use. Every graph of a model opens for every one of its lines."""
 
+import os
+
+ONLINE = "PYMACRO103_DATA" in os.environ  # the data of institutions_and_income() are not in the library, so its tests need a copy of the folder
+
 ECONOMIES = {
     "ramsey": [
         "pm.ramsey()", "pm.ramsey(k0=8)", "pm.ramsey(k0=60)", "pm.ramsey().change(discount_rate=0.03)", "pm.ramsey().change(discount_rate=0.06, lasts=10)",
@@ -8,14 +12,25 @@ ECONOMIES = {
         "pm.ramsey(labor_share=0.6).change(labor_share=0.7, productivity=0.8)", "pm.ramsey(k0=2, intertemporal_elasticity=3).change(population_growth=0.02)",
         "pm.learn.ramsey(TYPED)", "pm.learn.ramsey(TYPED).change(rho=0.03)", "pm.learn.ramsey(TYPED.replace('- n k', '- n k - 0.1'))",
     ],
+    "growth_accounting": ["pm.growth_accounting()", "pm.growth_accounting().change(capital_growth=6, capital_share=0.4)", "pm.growth_accounting(output_growth=-1, capital_growth=0.5, labor_growth=2).change(output_growth=1)"],
+    "development_accounting": [
+        "pm.development_accounting()", "pm.development_accounting().change(human_capital=1)", 'pm.development_accounting(3, 1.2, 1.4, compared_with="Chile")',
+        "pm.development_accounting(1.01, 0.9, 1)", "pm.development_accounting(0.5, 0.4, 0.5).change(output_per_worker=0.9, capital_share=0.4)",
+    ],
 }  # fmt: skip
 REAL = [
     'pm.ramsey(country="South Korea", start=1970)', 'pm.ramsey(country="Bolivia")', 'pm.ramsey(country="United States").change(discount_rate=0.03)',
     'pm.ramsey(country="Japan", start=1960, end=1990, discount_rate=0.05)',
+    'pm.growth_accounting(country="Japan", start=1971, end=1990, labor_input="human capital")', 'pm.growth_accounting(country="China").change(capital_share=0.5)',
+    'pm.development_accounting(country="Bolivia", compared_with="Chile", year=1990)', 'pm.development_accounting(country="South Korea").change(output_per_worker=1.2)',
 ]  # fmt: skip
 DATA = [
     "pm.consumption_growth_and_interest_rate()", "pm.consumption_growth_and_interest_rate(start=1980, average=5)",
     "pm.consumption_growth_and_interest_rate(end=1990, intertemporal_elasticity=0.5, discount_rate=1)",
+    "pm.income_since_1820()", 'pm.income_since_1820("Bolivia", start=1950)', "pm.long_run_growth()", 'pm.long_run_growth("Bolivia", periods=(1950, 1985, 2022))', "pm.convergence()", 'pm.convergence("OECD", start=1990)',
+    "pm.convergence(conditional=True)", "pm.current_account()", 'pm.current_account("Bolivia", start=1990)', "pm.research_spending()", 'pm.research_spending("Mexico")', "pm.world_population()", "pm.world_population(until=1900)",
+    "pm.augmented_solow()", 'pm.augmented_solow("OECD", 1960, 2000, human_capital="index")', "pm.augmented_solow(start=1960, end=1985)",
+    *(["pm.institutions_and_income()", 'pm.institutions_and_income("without Africa", controls=["latitude"], country="India")'] if ONLINE else []),
 ]  # fmt: skip
 TYPED = """
     α = 2/3, ρ = 0.04, n = 0.01, σ = 1, A = 1, k0 = 8

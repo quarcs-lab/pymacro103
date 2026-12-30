@@ -299,6 +299,7 @@ TWO = {
     "most": lambda a, b: NAN if a != a or b != b else max(a, b),  # as Math.max of the browser: without an answer when one of the two has none
     "least": lambda a, b: NAN if a != a or b != b else min(a, b),
     "above": lambda a, b: int(a > b * (1 + 1e-9)),
+    "power": lambda a, b: a**b if a > 0 else NAN,
     "same": lambda a, b: int(said(a) == said(b)),
 }
 
